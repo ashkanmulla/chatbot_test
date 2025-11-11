@@ -210,14 +210,29 @@ npm run dev
 ### Best Practices
 - All AI processing is local (no external APIs)
 - No data sent to third parties
-- Conversation history stored in memory
+- Conversation history stored in memory (volatile - resets on server restart)
 - Documents processed locally
 
 ### Privacy
 - 100% private - runs entirely on your machine
 - No telemetry or tracking
-- No API keys required
+- No API keys required (except optional OpenAI if using GPT models)
 - Complete control over your data
+
+### Current Limitations (Single-User Local Mode)
+- **In-Memory Storage**: Conversation history is stored in server memory and will be lost on restart
+- **Single-User Design**: Authentication is demo-only (username: askan, password: askan)
+- **No Multi-User Support**: All users share the same backend storage
+- **No Persistence**: Conversations are not saved to database or files
+- **Intended Use**: Local development and testing with Ollama
+
+### Production Deployment Considerations
+If deploying for multiple users, you should:
+1. Implement proper user authentication (Replit Auth integration available)
+2. Add per-user conversation scoping
+3. Replace MemStorage with database (PostgreSQL available)
+4. Add conversation persistence and export features
+5. Implement rate limiting and security hardening
 
 ## Future Enhancements
 

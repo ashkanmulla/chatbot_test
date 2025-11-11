@@ -1,0 +1,40 @@
+Create a modern, professional, responsive website for an AI Engineer / AI Consulting Service that offers end-to-end AI chatbot development and automation solutions for startups, small businesses, enterprises, and government clients.
+The website should clearly highlight:
+1. Hero Section:
+   * Tagline: “Transform your business with intelligent AI Chatbots.”
+   * Subtext: “I design, build, and deploy custom AI chatbot solutions trained on your business data — fully secure, scalable, and multilingual.”
+   * CTA buttons: “Get Free Demo”, “Book Consultation”.
+2. About Section:
+   * Introduce yourself as an AI Engineer specializing in RAG-based chatbots, LangChain, FastAPI, Ollama, and Azure/OpenShift deployment.
+   * Mention experience building domain-specific chatbots for healthcare, real estate, banking, e-commerce, and education.
+3. Services Section: Break down the full AI lifecycle:
+   * Data Preparation & Integration: Connect data from PDFs, Docs, Websites, APIs, or Databases.
+   * RAG-based Chatbot Development: Using LangChain, FAISS, or pgvector.
+   * Custom Knowledge Base: Train the bot on your company data.
+   * Frontend Integration: Chat UI with Streamlit, React, or Django.
+   * Deployment & Hosting: Azure, AWS, or local servers (OpenShift).
+   * Monitoring & Analytics: Track conversations, user engagement, and AI accuracy.
+   * Automation & API Integration: Power Automate, CRM, ERP, or HR tools.
+4. Industries Section:
+   * Healthcare
+   * Real Estate
+   * Banking & Finance
+   * E-Commerce
+   * Education & Training
+   * Startups & SMEs
+5. Portfolio / Case Studies: Show 2–3 success stories: e.g.,
+   * “Document Q&A Chatbot for Healthcare Compliance.”
+   * “Customer Support Bot integrated with CRM.”
+   * “Internal Knowledge Assistant for HR Automation.”
+6. Tech Stack Section:
+   * LangChain, Ollama (Llama3), FastAPI, Streamlit, Postgres, pgvector, FAISS, Azure OpenShift, Power Automate.
+7. Contact / Consultation Section:
+   * Inquiry form with name, email, company, and project description.
+   * WhatsApp / Email / LinkedIn links.
+8. Footer:
+   * Copyright © 2025 Askan Mulla | AI Engineer
+   * Social media icons
+   * Privacy policy & terms
+Use a clean, professional theme with blue, white, and gradient AI-tech styling, smooth animations, and mobile-friendly layout. Include sections for Testimonials and FAQ. Deliver HTML/CSS/JS (or React with Tailwind).same as chatgpt design please make
+
+Show less

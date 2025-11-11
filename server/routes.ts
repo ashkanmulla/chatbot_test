@@ -44,21 +44,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "Message is required" });
     }
 
+    const convId = conversationId || "default";
+
     // Set headers for SSE (Server-Sent Events)
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
 
     try {
-      // Call Python RAG service with model parameter and conversation ID
+      // Get conversation history for context (before adding current message)
+      const history = await storage.getConversationHistory(convId);
+      const historyJson = JSON.stringify(history);
+      
+      // Add user message to conversation history (after retrieving history)
+      await storage.addToConversationHistory(convId, "user", message);
+      
+      // Call Python RAG service with conversation history
       const pythonProcess = spawn("python3", [
         path.join(__dirname, "ai", "chat_handler.py"),
         message,
         model || "llama3.2",
-        conversationId || "default",
+        historyJson,
       ]);
 
       let buffer = "";
+      let assistantResponse = "";
+      
       pythonProcess.stdout.on("data", (data) => {
         const text = data.toString();
         buffer += text;
@@ -79,6 +90,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             } else if (jsonData.response || jsonData.chunk || jsonData.message) {
               // Extract actual content from Ollama or handler response
               const content = jsonData.response || jsonData.chunk || jsonData.message;
+              assistantResponse += content;
               res.write(`data: ${JSON.stringify({ chunk: content })}\n\n`);
             } else {
               // Unknown JSON structure, send as is
@@ -86,6 +98,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           } catch {
             // Not JSON, send as regular chunk
+            assistantResponse += line;
             res.write(`data: ${JSON.stringify({ chunk: line })}\n\n`);
           }
         }
@@ -95,7 +108,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error(`Python error: ${data}`);
       });
 
-      pythonProcess.on("close", (code) => {
+      pythonProcess.on("close", async (code) => {
+        // Save assistant response to conversation history
+        if (assistantResponse && !assistantResponse.startsWith("⚠️")) {
+          await storage.addToConversationHistory(convId, "assistant", assistantResponse);
+        }
+        
         res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
         res.end();
       });

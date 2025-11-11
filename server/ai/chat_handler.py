@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """
-Enhanced Chat Handler with Ollama + RAG + Web Search + Conversation Memory
+Enhanced Chat Handler with Ollama + RAG + Web Search
 """
 
 import sys
 import json
 import os
 from typing import List, Dict
-
-# Conversation buffer memory (stored in-memory, can be replaced with database)
-conversation_history: Dict[str, List[Dict[str, str]]] = {}
 
 def should_use_web_search(query: str) -> bool:
     """Determine if web search is needed"""
@@ -20,14 +17,12 @@ def should_use_web_search(query: str) -> bool:
     ]
     return any(indicator in query.lower() for indicator in search_indicators)
 
-def get_conversation_context(conversation_id: str, max_history: int = 10) -> str:
-    """Get conversation history for context"""
-    if conversation_id not in conversation_history:
+def format_conversation_context(history: List[Dict]) -> str:
+    """Format conversation history into context string"""
+    if not history:
         return ""
     
-    history = conversation_history[conversation_id][-max_history:]
     context_parts = []
-    
     for msg in history:
         role = msg.get("role", "user")
         content = msg.get("content", "")
@@ -37,16 +32,6 @@ def get_conversation_context(conversation_id: str, max_history: int = 10) -> str
             context_parts.append(f"Assistant: {content}")
     
     return "\n".join(context_parts) if context_parts else ""
-
-def add_to_conversation(conversation_id: str, role: str, content: str):
-    """Add message to conversation history"""
-    if conversation_id not in conversation_history:
-        conversation_history[conversation_id] = []
-    
-    conversation_history[conversation_id].append({
-        "role": role,
-        "content": content
-    })
 
 def stream_ollama_response(prompt: str, model: str = "llama3.2", timeout: int = 30):
     """Stream response from Ollama with timeout"""
@@ -100,7 +85,13 @@ def main():
     
     message = sys.argv[1]
     model = sys.argv[2] if len(sys.argv) > 2 else "llama3.2"
-    conversation_id = sys.argv[3] if len(sys.argv) > 3 else "default"
+    conversation_history_json = sys.argv[3] if len(sys.argv) > 3 else "[]"
+    
+    # Parse conversation history from JSON
+    try:
+        conversation_history = json.loads(conversation_history_json)
+    except json.JSONDecodeError:
+        conversation_history = []
     
     # Determine if we need web search
     use_web = should_use_web_search(message)
@@ -116,8 +107,8 @@ def main():
         except Exception as e:
             print(json.dumps({"warning": f"Web search failed: {str(e)}"}), file=sys.stderr, flush=True)
     
-    # Get conversation history
-    conv_context = get_conversation_context(conversation_id)
+    # Format conversation context
+    conv_context = format_conversation_context(conversation_history)
     
     # Build complete prompt with context
     prompt_parts = []
@@ -132,18 +123,9 @@ def main():
     
     prompt = "\n".join(prompt_parts)
     
-    # Add user message to history
-    add_to_conversation(conversation_id, "user", message)
-    
     # Stream response from Ollama
-    full_response = ""
     for chunk in stream_ollama_response(prompt, model):
-        full_response += chunk
         print(json.dumps({"chunk": chunk}), flush=True)
-    
-    # Add assistant response to history
-    if full_response and not full_response.startswith("⚠️"):
-        add_to_conversation(conversation_id, "assistant", full_response)
 
 if __name__ == "__main__":
     main()

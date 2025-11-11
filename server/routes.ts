@@ -50,11 +50,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.setHeader("Connection", "keep-alive");
 
     try {
-      // Call Python RAG service with model parameter
+      // Call Python RAG service with model parameter and conversation ID
       const pythonProcess = spawn("python3", [
         path.join(__dirname, "ai", "chat_handler.py"),
         message,
         model || "llama3.2",
+        conversationId || "default",
       ]);
 
       let buffer = "";

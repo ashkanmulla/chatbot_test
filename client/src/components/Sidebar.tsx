@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PanelLeft, SquarePen, Search, BookOpen, Code2, Compass, Folder, User, Upload } from "lucide-react";
+import { PanelLeft, SquarePen, Search, BookOpen, Code2, Compass, Folder, User, Upload, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
@@ -64,45 +64,37 @@ export default function Sidebar({
         } bg-[#F9F9F9] border-r border-[#ECECEC] transition-all duration-300 flex flex-col overflow-hidden`}
         data-testid="sidebar"
       >
-        {/* Quick Actions Section */}
-        <div className="p-2 space-y-2">
+        <div className="p-2 space-y-1">
           <div className="flex items-center justify-between px-2 py-1">
-            <span className="text-xs font-semibold text-[#2F2F2F]">Quick Actions</span>
             <Button
               variant="ghost"
               size="icon"
               onClick={onToggle}
-              className="text-[#6B6B6B] hover:bg-[#ECECEC] h-7 w-7"
+              className="text-[#6B6B6B] hover:bg-[#ECECEC]"
               data-testid="button-close-sidebar"
             >
-              <PanelLeft size={16} />
+              <PanelLeft size={20} />
             </Button>
           </div>
 
           <button
             onClick={onNewChat}
-            className="w-full flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-white bg-[#10A37F] hover:bg-[#0D8A6A] rounded-lg transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors"
             data-testid="button-new-chat"
           >
             <SquarePen size={18} />
             <span>New chat</span>
           </button>
 
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8E8E]" size={16} />
-            <Input
-              placeholder="Search chats"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-white border-[#ECECEC] text-sm h-9"
-              data-testid="input-search"
-            />
-          </div>
+          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
+            <Search size={18} />
+            <span>Search chats</span>
+          </button>
 
           <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
             <DialogTrigger asChild>
               <button 
-                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium text-[#10A37F] bg-white border-2 border-[#10A37F] hover:bg-[#F7F7F8] rounded-lg transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors"
                 data-testid="button-open-upload"
               >
                 <Upload size={18} />
@@ -120,36 +112,15 @@ export default function Sidebar({
               <FileUploader />
             </DialogContent>
           </Dialog>
+
+          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
+            <Globe size={18} />
+            <span>Web Search</span>
+          </button>
         </div>
 
-        <div className="px-4 py-3 mt-2">
-          <p className="text-xs font-semibold text-[#2F2F2F] uppercase tracking-wide mb-2">AI Features</p>
-          <div className="space-y-2 text-xs text-[#6B6B6B]">
-            <div className="flex items-start gap-2">
-              <span className="text-[#10A37F]">✓</span>
-              <span>6 Ollama models available</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-[#10A37F]">✓</span>
-              <span>Web search (auto-enabled)</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-[#10A37F]">✓</span>
-              <span>RAG with uploaded docs</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-[#10A37F]">✓</span>
-              <span>Visible reasoning steps</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-[#10A37F]">✓</span>
-              <span>Data visualization</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="px-4 py-2 mt-2">
-          <p className="text-xs font-medium text-[#8E8E8E] uppercase tracking-wide">Conversations</p>
+        <div className="px-4 py-2 mt-4">
+          <p className="text-xs font-medium text-[#8E8E8E] uppercase tracking-wide">Recent</p>
         </div>
 
         <ScrollArea className="flex-1 px-2">

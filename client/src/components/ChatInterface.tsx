@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronDown } from "lucide-react";
 import Sidebar from "./Sidebar";
 import ChatMessageNew from "./ChatMessageNew";
 import ChatInputNew from "./ChatInputNew";
 import LoadingIndicatorNew from "./LoadingIndicatorNew";
 import EmptyState from "./EmptyState";
-import { Button } from "@/components/ui/button";
+import ModelSelector from "./ModelSelector";
 
 export interface Message {
   id: string;
@@ -79,13 +78,113 @@ export default function ChatInterface() {
 
     setIsLoading(true);
 
-    // TODO: Replace with actual Ollama API call
-    setTimeout(() => {
+    try {
+      // Call backend API with streaming
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: content,
+          conversationId: activeConversationId,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to get response");
+      }
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let aiResponseContent = "";
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value);
+          const lines = chunk.split("\n");
+
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                if (data.chunk) {
+                  aiResponseContent += data.chunk;
+                  
+                  // Update AI message in real-time
+                  setConversations((prev) =>
+                    prev.map((conv) => {
+                      if (conv.id === activeConversationId) {
+                        const existingAiMessage = conv.messages.find(
+                          (m) => m.role === "assistant" && m.id === "temp-ai"
+                        );
+                        
+                        if (existingAiMessage) {
+                          return {
+                            ...conv,
+                            messages: conv.messages.map((m) =>
+                              m.id === "temp-ai"
+                                ? { ...m, content: aiResponseContent }
+                                : m
+                            ),
+                          };
+                        } else {
+                          return {
+                            ...conv,
+                            messages: [
+                              ...conv.messages,
+                              {
+                                id: "temp-ai",
+                                role: "assistant",
+                                content: aiResponseContent,
+                              },
+                            ],
+                          };
+                        }
+                      }
+                      return conv;
+                    })
+                  );
+                }
+
+                if (data.done) {
+                  // Finalize message with real ID
+                  setConversations((prev) =>
+                    prev.map((conv) =>
+                      conv.id === activeConversationId
+                        ? {
+                            ...conv,
+                            messages: conv.messages.map((m) =>
+                              m.id === "temp-ai"
+                                ? { ...m, id: Date.now().toString() }
+                                : m
+                            ),
+                            updatedAt: new Date(),
+                          }
+                        : conv
+                    )
+                  );
+                  setIsLoading(false);
+                }
+              } catch (e) {
+                console.error("Error parsing SSE data:", e);
+              }
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Chat error:", error);
+      
+      // Fallback to demo response if backend fails
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
         content:
-          "I'm a demo interface. In the full version, I'll be powered by Ollama running locally with FAISS vector database for intelligent, context-aware responses based on your documents and data.",
+          "⚠️ Ollama connection failed. To enable AI responses:\n\n1. Install Ollama from https://ollama.ai\n2. Run: ollama serve\n3. Pull a model: ollama pull llama3.2\n4. Restart this application\n\nSee README.md for detailed setup instructions.",
       };
 
       setConversations((prev) =>
@@ -100,7 +199,7 @@ export default function ChatInterface() {
         )
       );
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   const handleDeleteConversation = (id: string) => {
@@ -125,14 +224,7 @@ export default function ChatInterface() {
       <div className="flex-1 flex flex-col overflow-hidden">
         {activeConversation && activeConversation.messages.length > 0 && (
           <header className="border-b border-[#ECECEC] px-4 py-3">
-            <Button
-              variant="ghost"
-              className="text-[#2F2F2F] hover:bg-[#F5F5F5] gap-1"
-              data-testid="button-model-select"
-            >
-              <span className="font-medium">ChatGPT 5</span>
-              <ChevronDown size={16} />
-            </Button>
+            <ModelSelector />
           </header>
         )}
 

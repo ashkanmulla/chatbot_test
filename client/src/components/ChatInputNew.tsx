@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { Plus, Mic, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export interface ChatInputNewProps {
@@ -11,7 +11,7 @@ export interface ChatInputNewProps {
 export default function ChatInputNew({
   onSend,
   disabled = false,
-  placeholder = "Message ChatGPT",
+  placeholder = "Ask anything",
 }: ChatInputNewProps) {
   const [input, setInput] = useState("");
 
@@ -23,7 +23,7 @@ export default function ChatInputNew({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e);
@@ -31,41 +31,47 @@ export default function ChatInputNew({
   };
 
   return (
-    <div className="w-full border-t border-transparent bg-white">
-      <div className="max-w-3xl mx-auto px-4 py-4">
+    <div className="w-full bg-white pb-6">
+      <div className="max-w-3xl mx-auto px-4">
         <form onSubmit={handleSubmit} className="relative">
-          <div className="relative flex items-center bg-[#F4F4F4] rounded-3xl border border-[#E5E5E5] focus-within:border-[#10A37F] transition-colors">
-            <textarea
+          <div className="relative flex items-center gap-2 bg-white rounded-full border border-[#D1D1D1] shadow-sm px-4 py-2.5 focus-within:border-[#10A37F] transition-colors">
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 rounded-full text-[#6B6B6B] hover:bg-[#F5F5F5]"
+            >
+              <Plus size={20} />
+            </Button>
+            <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
               disabled={disabled}
-              rows={1}
-              className="flex-1 bg-transparent px-4 py-3 pr-12 text-base resize-none outline-none placeholder:text-[#8E8E8E] max-h-52"
-              style={{
-                minHeight: "44px",
-                maxHeight: "200px",
-              }}
-              onInput={(e) => {
-                const target = e.target as HTMLTextAreaElement;
-                target.style.height = "44px";
-                target.style.height = Math.min(target.scrollHeight, 200) + "px";
-              }}
+              className="flex-1 bg-transparent text-base outline-none placeholder:text-[#8E8E8E]"
               data-testid="input-message"
             />
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 rounded-full text-[#6B6B6B] hover:bg-[#F5F5F5]"
+            >
+              <Mic size={20} />
+            </Button>
             <Button
               type="submit"
               size="icon"
               disabled={!input.trim() || disabled}
-              className="absolute right-2 h-8 w-8 rounded-full bg-[#10A37F] hover:bg-[#0e8f6f] text-white disabled:opacity-30 disabled:bg-[#D7D7D7]"
+              className="h-8 w-8 rounded-full bg-black hover:bg-black/90 text-white disabled:opacity-30 disabled:bg-[#D7D7D7]"
               data-testid="button-send"
             >
-              <ArrowUp size={18} />
+              <Paperclip size={18} />
             </Button>
           </div>
         </form>
-        <p className="text-xs text-center text-[#666] mt-2">
+        <p className="text-xs text-center text-[#8E8E8E] mt-2">
           ChatGPT can make mistakes. Check important info.
         </p>
       </div>

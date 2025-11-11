@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { PanelLeft, Plus, MessageSquare, Trash2, Edit3 } from "lucide-react";
+import { PanelLeft, SquarePen, Search, BookOpen, Code2, Compass, Folder, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 
 export interface Conversation {
   id: string;
@@ -24,11 +25,14 @@ export default function Sidebar({
   activeConversationId,
   onSelectConversation,
   onNewChat,
-  onDeleteConversation,
   isOpen,
   onToggle,
 }: SidebarProps) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredConversations = conversations.filter((conv) =>
+    conv.title.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <>
@@ -37,7 +41,7 @@ export default function Sidebar({
           variant="ghost"
           size="icon"
           onClick={onToggle}
-          className="absolute top-3 left-3 z-50"
+          className="absolute top-3 left-3 z-50 text-[#6B6B6B] hover:bg-[#F5F5F5]"
           data-testid="button-toggle-sidebar"
         >
           <PanelLeft size={20} />
@@ -47,78 +51,104 @@ export default function Sidebar({
       <div
         className={`${
           isOpen ? "w-64" : "w-0"
-        } bg-[#171717] text-white transition-all duration-300 flex flex-col overflow-hidden`}
+        } bg-[#F9F9F9] border-r border-[#ECECEC] transition-all duration-300 flex flex-col overflow-hidden`}
         data-testid="sidebar"
       >
-        <div className="p-2 flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggle}
-            className="text-white hover:bg-white/10"
-            data-testid="button-close-sidebar"
-          >
-            <PanelLeft size={20} />
-          </Button>
-          <Button
+        <div className="p-2 space-y-1">
+          <div className="flex items-center justify-between px-2 py-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onToggle}
+              className="text-[#6B6B6B] hover:bg-[#ECECEC]"
+              data-testid="button-close-sidebar"
+            >
+              <PanelLeft size={20} />
+            </Button>
+          </div>
+
+          <button
             onClick={onNewChat}
-            className="flex-1 bg-white/10 hover:bg-white/20 text-white gap-2"
+            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors"
             data-testid="button-new-chat"
           >
-            <Plus size={18} />
-            New chat
-          </Button>
+            <SquarePen size={18} />
+            <span>New chat</span>
+          </button>
+
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8E8E]" size={16} />
+            <Input
+              placeholder="Search chats"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 bg-white border-[#ECECEC] text-sm h-9"
+              data-testid="input-search"
+            />
+          </div>
+
+          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
+            <BookOpen size={18} />
+            <span>Library</span>
+          </button>
+
+          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
+            <Code2 size={18} />
+            <span>Codex</span>
+          </button>
+        </div>
+
+        <div className="px-4 py-2">
+          <p className="text-xs font-medium text-[#8E8E8E] uppercase tracking-wide">GPTs</p>
+        </div>
+
+        <div className="px-2 space-y-1">
+          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
+            <Compass size={18} />
+            <span>Explore</span>
+          </button>
+        </div>
+
+        <div className="px-4 py-2 mt-2">
+          <p className="text-xs font-medium text-[#8E8E8E] uppercase tracking-wide">Projects</p>
         </div>
 
         <ScrollArea className="flex-1 px-2">
-          <div className="space-y-1 py-2">
-            {conversations.length === 0 ? (
-              <p className="text-sm text-white/50 text-center py-8">
-                No conversations yet
+          <div className="space-y-1 pb-2">
+            {filteredConversations.length === 0 ? (
+              <p className="text-xs text-[#8E8E8E] text-center py-4">
+                {searchQuery ? "No results" : "No conversations yet"}
               </p>
             ) : (
-              conversations.map((conv) => (
-                <div
+              filteredConversations.map((conv) => (
+                <button
                   key={conv.id}
-                  className="relative group"
-                  onMouseEnter={() => setHoveredId(conv.id)}
-                  onMouseLeave={() => setHoveredId(null)}
+                  onClick={() => onSelectConversation(conv.id)}
+                  className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors group ${
+                    activeConversationId === conv.id
+                      ? "bg-[#ECECEC]"
+                      : "hover:bg-[#ECECEC]"
+                  }`}
+                  data-testid={`conversation-${conv.id}`}
                 >
-                  <button
-                    onClick={() => onSelectConversation(conv.id)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                      activeConversationId === conv.id
-                        ? "bg-white/10"
-                        : "hover:bg-white/5"
-                    }`}
-                    data-testid={`conversation-${conv.id}`}
-                  >
-                    <div className="flex items-start gap-2">
-                      <MessageSquare size={16} className="mt-0.5 flex-shrink-0" />
-                      <span className="flex-1 truncate">{conv.title}</span>
-                    </div>
-                  </button>
-                  {hoveredId === conv.id && (
-                    <div className="absolute right-2 top-2 flex gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 text-white/70 hover:text-white hover:bg-white/10"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteConversation(conv.id);
-                        }}
-                        data-testid={`button-delete-${conv.id}`}
-                      >
-                        <Trash2 size={14} />
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                  <div className="flex items-center gap-2 text-[#2F2F2F]">
+                    <Folder size={16} className="flex-shrink-0" />
+                    <span className="flex-1 truncate">{conv.title}</span>
+                  </div>
+                </button>
               ))
             )}
           </div>
         </ScrollArea>
+
+        <div className="p-2 border-t border-[#ECECEC]">
+          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
+            <div className="w-6 h-6 rounded-full bg-[#10A37F] flex items-center justify-center text-white text-xs">
+              A
+            </div>
+            <span>Askan Mulla</span>
+          </button>
+        </div>
       </div>
     </>
   );

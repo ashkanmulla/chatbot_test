@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
+import { ChevronDown } from "lucide-react";
 import Sidebar from "./Sidebar";
 import ChatMessageNew from "./ChatMessageNew";
 import ChatInputNew from "./ChatInputNew";
 import LoadingIndicatorNew from "./LoadingIndicatorNew";
 import EmptyState from "./EmptyState";
+import { Button } from "@/components/ui/button";
 
 export interface Message {
   id: string;
@@ -77,12 +79,13 @@ export default function ChatInterface() {
 
     setIsLoading(true);
 
+    // TODO: Replace with actual Ollama API call
     setTimeout(() => {
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
         content:
-          "I'm a demo AI assistant interface. In the full application, I'll be powered by OpenAI's GPT models to provide intelligent, context-aware responses. This demo showcases the ChatGPT-inspired design with sidebar navigation, conversation history, and a clean message interface.",
+          "I'm a demo interface. In the full version, I'll be powered by Ollama running locally with FAISS vector database for intelligent, context-aware responses based on your documents and data.",
       };
 
       setConversations((prev) =>
@@ -120,6 +123,19 @@ export default function ChatInterface() {
       />
 
       <div className="flex-1 flex flex-col overflow-hidden">
+        {activeConversation && activeConversation.messages.length > 0 && (
+          <header className="border-b border-[#ECECEC] px-4 py-3">
+            <Button
+              variant="ghost"
+              className="text-[#2F2F2F] hover:bg-[#F5F5F5] gap-1"
+              data-testid="button-model-select"
+            >
+              <span className="font-medium">ChatGPT 5</span>
+              <ChevronDown size={16} />
+            </Button>
+          </header>
+        )}
+
         <div className="flex-1 overflow-y-auto" data-testid="container-messages">
           {!activeConversation || activeConversation.messages.length === 0 ? (
             <EmptyState />

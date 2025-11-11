@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Plus, Mic, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 export interface ChatInputNewProps {
   onSend: (message: string) => void;
@@ -14,6 +15,8 @@ export default function ChatInputNew({
   placeholder = "Ask anything",
 }: ChatInputNewProps) {
   const [input, setInput] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,16 +33,91 @@ export default function ChatInputNew({
     }
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+    
+    // Check file type
+    const allowedTypes = ['text/plain', 'application/pdf', 'text/markdown', 'text/csv'];
+    if (!allowedTypes.includes(file.type) && !file.name.endsWith('.txt') && !file.name.endsWith('.md')) {
+      toast({
+        title: "Unsupported file type",
+        description: "Please upload .txt, .pdf, .md, or .csv files",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Maximum file size is 10MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      
+      // Upload to backend
+      const response = await fetch("/api/documents/upload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          documents: [text],
+          filename: file.name,
+        }),
+      });
+
+      if (response.ok) {
+        toast({
+          title: "File uploaded successfully",
+          description: `${file.name} has been added to the knowledge base`,
+        });
+        setInput(`I've uploaded "${file.name}". What would you like to know about it?`);
+      } else {
+        throw new Error("Upload failed");
+      }
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload file. Please try again.",
+        variant: "destructive",
+      });
+    }
+
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   return (
     <div className="w-full bg-white pb-6">
       <div className="max-w-3xl mx-auto px-4">
         <form onSubmit={handleSubmit} className="relative">
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="hidden"
+            accept=".txt,.pdf,.md,.csv,text/plain,application/pdf,text/markdown,text/csv"
+            onChange={handleFileUpload}
+            data-testid="file-input"
+          />
           <div className="relative flex items-center gap-2 bg-white rounded-full border border-[#D1D1D1] shadow-sm px-4 py-2.5 focus-within:border-[#10A37F] transition-colors">
             <Button
               type="button"
               size="icon"
               variant="ghost"
+              onClick={() => fileInputRef.current?.click()}
               className="h-8 w-8 rounded-full text-[#6B6B6B] hover:bg-[#F5F5F5]"
+              data-testid="button-upload"
             >
               <Plus size={20} />
             </Button>

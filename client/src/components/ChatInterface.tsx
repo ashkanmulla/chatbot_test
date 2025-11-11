@@ -3,6 +3,7 @@ import Sidebar from "./Sidebar";
 import ChatMessageNew from "./ChatMessageNew";
 import ChatInputNew from "./ChatInputNew";
 import LoadingIndicatorNew from "./LoadingIndicatorNew";
+import ThinkingIndicator from "./ThinkingIndicator";
 import EmptyState from "./EmptyState";
 import ModelSelector from "./ModelSelector";
 
@@ -23,6 +24,7 @@ export default function ChatInterface() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -48,10 +50,18 @@ export default function ChatInterface() {
   };
 
   const handleSend = async (content: string) => {
-    if (!activeConversationId) {
-      createNewConversation();
-      setTimeout(() => handleSend(content), 100);
-      return;
+    let convId = activeConversationId;
+    
+    if (!convId) {
+      const newConv: Conversation = {
+        id: Date.now().toString(),
+        title: "New conversation",
+        messages: [],
+        updatedAt: new Date(),
+      };
+      setConversations((prev) => [newConv, ...prev]);
+      setActiveConversationId(newConv.id);
+      convId = newConv.id;
     }
 
     const userMessage: Message = {
@@ -62,7 +72,7 @@ export default function ChatInterface() {
 
     setConversations((prev) =>
       prev.map((conv) =>
-        conv.id === activeConversationId
+        conv.id === convId
           ? {
               ...conv,
               messages: [...conv.messages, userMessage],
@@ -76,7 +86,11 @@ export default function ChatInterface() {
       )
     );
 
+    setIsThinking(true);
     setIsLoading(true);
+
+    // Show thinking for 1 second before response
+    setTimeout(() => setIsThinking(false), 1000);
 
     try {
       // Call backend API with streaming
@@ -87,7 +101,7 @@ export default function ChatInterface() {
         },
         body: JSON.stringify({
           message: content,
-          conversationId: activeConversationId,
+          conversationId: convId,
         }),
       });
 
@@ -117,7 +131,7 @@ export default function ChatInterface() {
                   // Update AI message in real-time
                   setConversations((prev) =>
                     prev.map((conv) => {
-                      if (conv.id === activeConversationId) {
+                      if (conv.id === convId) {
                         const existingAiMessage = conv.messages.find(
                           (m) => m.role === "assistant" && m.id === "temp-ai"
                         );
@@ -154,7 +168,7 @@ export default function ChatInterface() {
                   // Finalize message with real ID
                   setConversations((prev) =>
                     prev.map((conv) =>
-                      conv.id === activeConversationId
+                      conv.id === convId
                         ? {
                             ...conv,
                             messages: conv.messages.map((m) =>
@@ -189,7 +203,7 @@ export default function ChatInterface() {
 
       setConversations((prev) =>
         prev.map((conv) =>
-          conv.id === activeConversationId
+          conv.id === convId
             ? {
                 ...conv,
                 messages: [...conv.messages, aiMessage],
@@ -236,7 +250,8 @@ export default function ChatInterface() {
               {activeConversation.messages.map((message) => (
                 <ChatMessageNew key={message.id} role={message.role} content={message.content} />
               ))}
-              {isLoading && <LoadingIndicatorNew />}
+              {isThinking && <ThinkingIndicator />}
+              {isLoading && !isThinking && <LoadingIndicatorNew />}
               <div ref={messagesEndRef} />
             </>
           )}

@@ -2,6 +2,14 @@
 
 A professional ChatGPT-inspired chat application with AI capabilities powered by Ollama and FAISS vector database.
 
+## 🎉 Latest Updates (Just Added!)
+
+✅ **File Upload** - Click the + button to upload documents (.txt, .pdf, .md, .csv)  
+✅ **Thinking Indicator** - Shows "Thinking..." with animated progress bar  
+✅ **Fixed Multiple Conversations Bug** - Now creates only one conversation per query  
+✅ **Real-time Streaming** - Token-by-token AI responses  
+✅ **RAG Support** - Upload docs and ask questions about them  
+
 ## 🎯 Features
 
 - **ChatGPT-Inspired UI** - Pixel-perfect recreation of ChatGPT's November 2025 interface

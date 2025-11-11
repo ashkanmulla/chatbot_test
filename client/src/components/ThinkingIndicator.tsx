@@ -1,20 +1,32 @@
-import { Bot, Brain } from "lucide-react";
+import { Brain } from "lucide-react";
 
-export default function ThinkingIndicator() {
+interface ThinkingIndicatorProps {
+  reasoningSteps?: string[];
+}
+
+export default function ThinkingIndicator({ reasoningSteps = [] }: ThinkingIndicatorProps) {
   return (
     <div className="group w-full bg-[#F7F7F8]" data-testid="thinking-indicator">
-      <div className="max-w-3xl mx-auto px-4 py-6 flex gap-6">
-        <div className="flex-shrink-0">
-          <div className="w-8 h-8 rounded-full flex items-center justify-center bg-[#10A37F] text-white">
-            <Bot size={18} />
+      <div className="max-w-3xl mx-auto px-4 py-6">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-sm font-semibold text-[#2F2F2F]">ChatGPT</span>
           </div>
-        </div>
-        <div className="flex-1 min-w-0 pt-1">
-          <div className="flex items-center gap-2 text-[#6B6B6B]">
+          <div className="flex items-center gap-2 text-[#6B6B6B] mb-3">
             <Brain size={16} className="animate-pulse" />
             <span className="text-sm font-medium">Thinking...</span>
           </div>
-          <div className="mt-2 space-y-1">
+          {reasoningSteps.length > 0 && (
+            <div className="space-y-2 mb-3">
+              {reasoningSteps.map((step, index) => (
+                <div key={index} className="text-sm text-[#6B6B6B] flex items-start gap-2">
+                  <span className="text-[#10A37F]">→</span>
+                  <span>{step}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="space-y-1">
             <div className="h-2 bg-[#E5E5E5] rounded-full overflow-hidden">
               <div className="h-full bg-[#10A37F] animate-[progress_2s_ease-in-out_infinite]" style={{ width: '60%' }} />
             </div>

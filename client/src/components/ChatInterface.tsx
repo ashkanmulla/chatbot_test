@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation } from "wouter";
+import { LogOut } from "lucide-react";
 import Sidebar from "./Sidebar";
 import ChatMessageNew from "./ChatMessageNew";
 import ChatInputNew from "./ChatInputNew";
@@ -6,6 +8,8 @@ import LoadingIndicatorNew from "./LoadingIndicatorNew";
 import ThinkingIndicator from "./ThinkingIndicator";
 import EmptyState from "./EmptyState";
 import ModelSelector from "./ModelSelector";
+import { Button } from "@/components/ui/button";
+import { logout, getUsername } from "@/lib/auth";
 
 export interface Message {
   id: string;
@@ -21,12 +25,22 @@ export interface Conversation {
 }
 
 export default function ChatInterface() {
+  const [, setLocation] = useLocation();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+  const [reasoningSteps, setReasoningSteps] = useState<string[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [selectedModel, setSelectedModel] = useState(() => {
+    return localStorage.getItem("selected-ollama-model") || "llama3.2";
+  });
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const handleLogout = () => {
+    logout();
+    setLocation("/login");
+  };
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId);
 
@@ -88,20 +102,22 @@ export default function ChatInterface() {
 
     setIsThinking(true);
     setIsLoading(true);
-
-    // Show thinking for 1 second before response
-    setTimeout(() => setIsThinking(false), 1000);
+    setReasoningSteps([]);
 
     try {
+      const sessionId = sessionStorage.getItem("sessionId");
+      
       // Call backend API with streaming
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-Session-Id": sessionId || "",
         },
         body: JSON.stringify({
           message: content,
           conversationId: convId,
+          model: selectedModel,
         }),
       });
 
@@ -125,7 +141,15 @@ export default function ChatInterface() {
             if (line.startsWith("data: ")) {
               try {
                 const data = JSON.parse(line.slice(6));
+                
+                if (data.reasoning) {
+                  setReasoningSteps((prev) => [...prev, data.reasoning]);
+                  setIsThinking(true);
+                  continue;
+                }
+
                 if (data.chunk) {
+                  setIsThinking(false);
                   aiResponseContent += data.chunk;
                   
                   // Update AI message in real-time
@@ -237,8 +261,20 @@ export default function ChatInterface() {
 
       <div className="flex-1 flex flex-col overflow-hidden">
         {activeConversation && activeConversation.messages.length > 0 && (
-          <header className="border-b border-[#ECECEC] px-4 py-3">
-            <ModelSelector />
+          <header className="border-b border-[#ECECEC] px-4 py-3 flex items-center justify-between">
+            <ModelSelector selectedModel={selectedModel} onModelChange={setSelectedModel} />
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-[#6B6B6B]">{getUsername()}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                className="text-[#6B6B6B] hover:text-[#2F2F2F]"
+                data-testid="button-logout"
+              >
+                <LogOut size={16} />
+              </Button>
+            </div>
           </header>
         )}
 
@@ -250,7 +286,7 @@ export default function ChatInterface() {
               {activeConversation.messages.map((message) => (
                 <ChatMessageNew key={message.id} role={message.role} content={message.content} />
               ))}
-              {isThinking && <ThinkingIndicator />}
+              {isThinking && <ThinkingIndicator reasoningSteps={reasoningSteps} />}
               {isLoading && !isThinking && <LoadingIndicatorNew />}
               <div ref={messagesEndRef} />
             </>

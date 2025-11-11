@@ -2,13 +2,17 @@
 
 A professional ChatGPT-inspired chat application with AI capabilities powered by Ollama and FAISS vector database.
 
-## 🎉 Latest Updates (Just Added!)
+## 🎉 Latest Updates (Major Features Added!)
 
-✅ **File Upload** - Click the + button to upload documents (.txt, .pdf, .md, .csv)  
-✅ **Thinking Indicator** - Shows "Thinking..." with animated progress bar  
-✅ **Fixed Multiple Conversations Bug** - Now creates only one conversation per query  
-✅ **Real-time Streaming** - Token-by-token AI responses  
-✅ **RAG Support** - Upload docs and ask questions about them  
+✅ **Login System** - Secure authentication (username: askan, password: askan)  
+✅ **Ollama Models** - Choose from llama3.2, llama3.1, mistral, qwen2, phi3, gemma2  
+✅ **Multi-File Upload** - Drag-and-drop support for Excel, PDF, Word, ZIP, HTML, Text files  
+✅ **Web Search** - DuckDuckGo integration for real-time information  
+✅ **Reasoning Visualization** - See AI thinking steps in real-time  
+✅ **Data Visualization** - Charts, graphs, and tables in responses  
+✅ **RAG Pipeline** - Upload docs and ask questions with context-aware answers  
+✅ **Fixed Loading Bug** - Streaming responses work reliably  
+✅ **Icons Removed** - Clean interface without user/robot avatars  
 
 ## 🎯 Features
 

@@ -1,0 +1,272 @@
+The current chat interface gets stuck on “loading” when running a query. It also shows user/robot icons that should be removed.
+This update aims to fix that issue and add several major enhancements: model dropdown (with Ollama models), login system, multi-file upload with RAG, web search integration with reasoning visualization, and graphical answers.
+
+🛠️ Required Updates (Step-by-Step)
+🧩 Fix Existing Issue
+
+When sending a query, the app currently stays on the “loading” state indefinitely.
+✅ Fix this so the response streams normally or loads once fully retrieved.
+
+Remove both end-user and robot icons from the chat interface (message bubbles and header).
+
+Ensure “Thinking…” animation still appears smoothly, but without icons.
+
+⚙️ Task 1: Model Dropdown (Ollama Models)
+
+Under the current “ChatGPT” dropdown at the top bar:
+
+✅ Add 5–6 top Ollama models, such as:
+
+llama3.2
+
+llama3.1
+
+mistral
+
+qwen2
+
+phi3
+
+gemma2
+
+Requirements:
+
+Dropdown must display these models under where “ChatGPT” currently appears.
+
+The user can switch models at runtime.
+
+Selected model should persist in the session (using React state/localStorage).
+
+The selected model name should be passed to the backend /api/chat call.
+
+🔐 Task 2: Login Page
+
+Create a login page similar in look and UX to ChatGPT’s login.
+
+Requirements:
+
+Username: askan
+
+Password: askan
+
+Only after successful login should the main Chat page open.
+
+If credentials are invalid, show a red toast or inline error “Invalid credentials”.
+
+Use simple session storage or a React context to maintain auth state.
+
+Redirect unauthenticated users to /login by default.
+
+Add a logout button at the top right of the chat UI.
+
+📂 Task 3: Multiple File Upload + RAG Integration
+
+Add support for multi-file upload (drag-and-drop + file picker).
+
+Supported formats:
+
+Excel (.xlsx, .xls)
+
+PDF (.pdf)
+
+Word (.doc, .docx)
+
+ZIP archives (.zip)
+
+HTML files (.html, .htm)
+
+Text/Markdown/CSV (.txt, .md, .csv)
+
+Backend / Storage Setup:
+
+Create a folder named database/ inside the project root.
+
+Uploaded files will be saved here.
+
+When files are uploaded, they should be read → chunked → embedded → stored in the vector store (FAISS or pgvector).
+
+During a query, the system should:
+
+Retrieve relevant embeddings from the vector DB.
+
+Pass retrieved context to the selected model (RAG pipeline).
+
+Generate contextual answers citing retrieved file names.
+
+Frontend UI:
+
+Upload button must allow selecting multiple files at once.
+
+Show file upload progress & success toast (e.g., “3 files indexed successfully”).
+
+On upload, trigger a backend /api/upload call.
+
+After processing, user can ask questions about the uploaded data.
+
+🌐 Task 4: Web Search + Reasoning Visualization + Graphical Answers
+
+Add free web search integration (use DuckDuckGo or any no-API-key search tool from LangChain).
+
+Integration:
+
+Implement through LangChain’s DuckDuckGoSearchRun or TavilySearchResults (whichever is free).
+
+When the model needs external info, it should automatically perform a web search and combine it into the final response.
+
+Reasoning Visualization (Frontend):
+
+Below “Thinking…” indicator, show live reasoning steps:
+
+Example:
+🔍 Searching web for latest information…
+📖 Analyzing retrieved content…
+🧩 Generating summarized answer…
+
+These steps should appear dynamically during streaming.
+
+Graphical / Visual Output:
+
+Responses should not only be text — also support:
+
+📊 Charts and Graphs (for numeric or comparative answers)
+
+🖼️ Images (e.g., AI-generated diagrams, screenshots)
+
+🗂️ Tables (for structured data)
+
+Implement visualization via a small component (e.g., VisualizationRenderer.tsx)
+
+Auto-detect if response contains chart/table/image JSON and render appropriately using libraries like recharts or chart.js.
+
+💾 Additional Requirements
+
+✅ Backend Adjustments
+
+Add routes:
+
+POST /api/upload → handles multi-file ingestion.
+
+POST /api/chat → handles RAG + LLM + web search logic.
+
+Ensure each message carries the active model name.
+
+Use modular structure under /server/ai for:
+
+ollama_client.py → interface with Ollama.
+
+vector_store.py → embeddings + FAISS.
+
+rag_chain.py → retrieval + generation pipeline.
+
+web_search_tool.py → DuckDuckGo wrapper.
+
+Add reasoning logs in backend and stream them to the frontend via SSE (Server-Sent Events).
+
+✅ Frontend Adjustments
+
+Add Login.tsx and route /login
+
+Add VisualizationRenderer.tsx
+
+Update ChatInterface.tsx to handle new reasoning events and visualization rendering
+
+Remove robot/user icons
+
+Keep “Thinking…” animation but add reasoning text steps under it
+
+✅ UI/UX Requirements
+
+Maintain ChatGPT-style design (same color palette: #10A37F, light gray background)
+
+Use ShadCN UI or Tailwind components
+
+Show toast notifications for:
+
+Login success/failure
+
+Upload success/error
+
+Web search step
+
+Ensure fully responsive layout
+
+✅ Error Handling
+
+Handle backend timeouts gracefully
+
+Show user-friendly error: “Something went wrong. Please retry.”
+
+Never freeze UI during processing
+
+✅ Testing
+
+Verify login page works with credentials askan / askan
+
+Verify all file types upload correctly
+
+Verify RAG answers pull from uploaded docs
+
+Verify model switching updates backend inference
+
+Verify reasoning steps stream correctly
+
+Verify web search works offline fallback (error handled)
+
+Verify visual rendering works (chart/table/image)
+
+🎯 Acceptance Criteria (Final Validation Checklist)
+#	Feature	Criteria
+1	Query Loading Fix	Response streams normally; no infinite spinner
+2	Icons Removal	No robot/user icons anywhere
+3	Model Dropdown	5–6 Ollama models selectable under ChatGPT dropdown
+4	Login Page	Username/Password gate before accessing chat
+5	Multi-File Upload	Excel, PDF, Word, ZIP, HTML supported; stored in /database/
+6	RAG Pipeline	Retrieved chunks from uploaded files appear in answer context
+7	Web Search	DuckDuckGo integrated; results fetched dynamically
+8	Reasoning UI	Live steps visible (“Searching…”, “Analyzing…” etc.)
+9	Graphical Answers	Answers can include charts, tables, or images
+10	Stability	No UI freeze, proper error handling, toast notifications
+🚀 Deliverables
+
+Updated and working frontend (client/src)
+
+Updated backend logic (server/ai and /routes.ts)
+
+Working multi-file RAG and search integration
+
+Updated README.md and QUICK_START.md
+
+Short demo video or GIF showing:
+
+Login → Upload Files → Ask Query → Streaming → Reasoning → Visual Output
+
+🔧 Development Tip
+
+Use the following folder structure (if not already present):
+
+chatgpt-clone/
+├── client/
+│   └── src/
+│       ├── components/
+│       │   ├── ChatInterface.tsx
+│       │   ├── Login.tsx
+│       │   ├── VisualizationRenderer.tsx
+│       │   ├── ModelSelector.tsx
+│       │   ├── FileUploader.tsx
+│       │   ├── ThinkingIndicator.tsx
+│       │   └── ui/
+│       │       └── Shadcn components…
+│       └── index.css
+├── server/
+│   └── ai/
+│       ├── ollama_client.py
+│       ├── vector_store.py
+│       ├── rag_chain.py
+│       ├── web_search_tool.py
+│       └── chat_handler.py
+└── database/
+    └── (uploaded files)
+
+🧾 Final Prompt Summary
+
+Fix loading issue, remove icons, add Ollama model dropdown, create login page (askan/askan), support multi-file upload (Excel/PDF/Word/ZIP/HTML), store in database/, run RAG on them, integrate DuckDuckGo web search via LangChain, show visible reasoning steps (“searching… analyzing…”), and support visual answers (charts/graphs/images). Deliver fully working frontend + backend code and update documentation.

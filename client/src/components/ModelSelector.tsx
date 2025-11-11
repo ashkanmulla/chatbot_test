@@ -87,18 +87,16 @@ export default function ModelSelector({ selectedModel: externalSelectedModel, on
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          className="text-[#2F2F2F] hover:bg-[#F5F5F5] gap-1 font-medium"
+        <button
+          className="text-xs text-[#10A37F] hover:underline"
           data-testid="button-model-select"
         >
-          {currentModel?.name || "ChatGPT"}
-          <ChevronDown size={16} />
-        </Button>
+          Change model
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-72">
         <DropdownMenuLabel className="text-xs text-[#8E8E8E]">
-          Ollama Models
+          Select Ollama Model ({currentModel?.name || "None"})
         </DropdownMenuLabel>
         {ollamaModels.map((model) => (
           <DropdownMenuItem

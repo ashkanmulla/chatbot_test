@@ -3,10 +3,14 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { spawn } from "child_process";
 import path from "path";
+import { fileURLToPath } from "url";
 import multer from "multer";
 import { readFileSync, writeFileSync } from "fs";
 import crypto from "crypto";
 import { authMiddleware, login, logout } from "./auth";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const upload = multer({ dest: "database/temp/" });
 

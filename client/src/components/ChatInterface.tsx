@@ -7,7 +7,7 @@ import ChatInputNew from "./ChatInputNew";
 import LoadingIndicatorNew from "./LoadingIndicatorNew";
 import ThinkingIndicator from "./ThinkingIndicator";
 import EmptyState from "./EmptyState";
-import ModelSelector from "./ModelSelector";
+import ModelSelector, { ollamaModels } from "./ModelSelector";
 import { Button } from "@/components/ui/button";
 import { logout, getUsername } from "@/lib/auth";
 
@@ -260,9 +260,38 @@ export default function ChatInterface() {
       />
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        {activeConversation && activeConversation.messages.length > 0 && (
-          <header className="border-b border-[#ECECEC] px-4 py-3 flex items-center justify-between">
-            <ModelSelector selectedModel={selectedModel} onModelChange={setSelectedModel} />
+        {/* Global Header - Always Visible */}
+        <header className="border-b border-[#ECECEC] px-4 py-3 bg-white">
+          <div className="flex items-center justify-between">
+            {/* Left: ChatGPT Branding + Model Info */}
+            <div className="flex items-center gap-3">
+              <div>
+                <h1 className="text-lg font-semibold text-[#2F2F2F]">ChatGPT</h1>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-xs text-[#8E8E8E]">
+                    Using: {ollamaModels.find(m => m.id === selectedModel)?.name || selectedModel}
+                  </span>
+                  <ModelSelector selectedModel={selectedModel} onModelChange={setSelectedModel} />
+                </div>
+              </div>
+            </div>
+
+            {/* Middle: Status Indicators */}
+            <div className="flex items-center gap-2">
+              {isThinking && reasoningSteps.length > 0 && (
+                <div className="flex items-center gap-1 px-2 py-1 bg-[#F7F7F8] rounded text-xs text-[#10A37F]">
+                  <div className="w-2 h-2 bg-[#10A37F] rounded-full animate-pulse"></div>
+                  <span>Reasoning active</span>
+                </div>
+              )}
+              {reasoningSteps.some(step => step.includes("Searching web")) && (
+                <div className="flex items-center gap-1 px-2 py-1 bg-[#F7F7F8] rounded text-xs text-[#10A37F]">
+                  <span>🔍 Web search enabled</span>
+                </div>
+              )}
+            </div>
+
+            {/* Right: Account Controls */}
             <div className="flex items-center gap-3">
               <span className="text-sm text-[#6B6B6B]">{getUsername()}</span>
               <Button
@@ -275,8 +304,8 @@ export default function ChatInterface() {
                 <LogOut size={16} />
               </Button>
             </div>
-          </header>
-        )}
+          </div>
+        </header>
 
         <div className="flex-1 overflow-y-auto" data-testid="container-messages">
           {!activeConversation || activeConversation.messages.length === 0 ? (

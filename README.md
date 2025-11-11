@@ -2,17 +2,29 @@
 
 A professional ChatGPT-inspired chat application with AI capabilities powered by Ollama and FAISS vector database.
 
-## 🎉 Latest Updates (Major Features Added!)
+## 🎉 NEW INTERFACE UPDATE! 
 
-✅ **Login System** - Secure authentication (username: askan, password: askan)  
-✅ **Ollama Models** - Choose from llama3.2, llama3.1, mistral, qwen2, phi3, gemma2  
-✅ **Multi-File Upload** - Drag-and-drop support for Excel, PDF, Word, ZIP, HTML, Text files  
-✅ **Web Search** - DuckDuckGo integration for real-time information  
-✅ **Reasoning Visualization** - See AI thinking steps in real-time  
-✅ **Data Visualization** - Charts, graphs, and tables in responses  
-✅ **RAG Pipeline** - Upload docs and ask questions with context-aware answers  
-✅ **Fixed Loading Bug** - Streaming responses work reliably  
-✅ **Icons Removed** - Clean interface without user/robot avatars  
+**ChatGPT-Style Global Header:**
+- ✅ **"ChatGPT" Branding** - Prominently displayed at the top left
+- ✅ **Live Model Display** - Shows which Ollama model you're currently using
+- ✅ **Quick Model Switcher** - Click "Change model" to select from 6 Ollama models
+- ✅ **Real-time Status Indicators** - Shows when reasoning is active and web search is enabled
+- ✅ **Account Controls** - Username display and logout button
+
+**Enhanced Sidebar:**
+- ✅ **Primary Upload Button** - Prominent "Upload Documents" button in Quick Actions
+- ✅ **AI Features Overview** - See all 6 available models, web search, RAG, reasoning, and visualization
+- ✅ **Organized Sections** - Quick Actions → AI Features → Conversations
+
+**All Major Features:**
+- ✅ **6 Ollama Models** - llama3.2, llama3.1, mistral, qwen2, phi3, gemma2 with localStorage persistence
+- ✅ **Secure Login** - Server-side authentication (username: askan, password: askan)
+- ✅ **Multi-File Upload** - Drag-and-drop for Excel, PDF, Word, ZIP, HTML, Text, CSV, Markdown
+- ✅ **DuckDuckGo Web Search** - Auto-enabled for current events (no API key needed)
+- ✅ **RAG Pipeline** - Upload docs, ask questions, get context-aware answers
+- ✅ **Visible Reasoning** - See AI thinking steps ("Searching web...", "Analyzing...")
+- ✅ **Data Visualization** - Auto-renders charts, graphs, and tables using Recharts
+- ✅ **Clean Interface** - No user/robot icons, ChatGPT green (#10A37F) design  
 
 ## 🎯 Features
 

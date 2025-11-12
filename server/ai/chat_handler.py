@@ -17,9 +17,14 @@ def should_use_web_search(query: str) -> bool:
     ]
     return any(indicator in query.lower() for indicator in search_indicators)
 
-def search_documents(query: str, top_k: int = 5) -> Optional[str]:
+def search_documents(query: str, user_id: Optional[str] = None, top_k: int = 5) -> Optional[str]:
     """
-    Search uploaded documents using hybrid RAG
+    Search uploaded documents using hybrid RAG with user isolation
+    
+    Args:
+        query: Search query
+        user_id: User ID for multi-tenant filtering
+        top_k: Number of results
     
     Returns formatted context string with citations, or None if no documents
     """
@@ -36,8 +41,8 @@ def search_documents(query: str, top_k: int = 5) -> Optional[str]:
         if stats['total_documents'] == 0:
             return None
         
-        # Perform hybrid search
-        results = search_engine.search(query, top_k=top_k, use_hybrid=True)
+        # Perform hybrid search with user filtering
+        results = search_engine.search(query, top_k=top_k, use_hybrid=True, user_id=user_id)
         
         if not results:
             return None
@@ -141,6 +146,7 @@ def main():
     message = sys.argv[1]
     model = sys.argv[2] if len(sys.argv) > 2 else "llama3.2"
     conversation_history_json = sys.argv[3] if len(sys.argv) > 3 else "[]"
+    user_id = sys.argv[4] if len(sys.argv) > 4 else None
     
     # Parse conversation history from JSON
     try:
@@ -148,8 +154,8 @@ def main():
     except json.JSONDecodeError:
         conversation_history = []
     
-    # Search uploaded documents (RAG)
-    doc_context = search_documents(message, top_k=5)
+    # Search uploaded documents (RAG) with user isolation
+    doc_context = search_documents(message, user_id=user_id, top_k=5)
     
     # Determine if we need web search
     use_web = should_use_web_search(message)

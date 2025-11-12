@@ -158,11 +158,10 @@ class HybridSearchEngine:
         texts = [chunk.content for chunk in chunks]
         embeddings = embeddings_engine.generate_embeddings(texts)
         
-        # Prepare metadata
+        # Prepare metadata - PRESERVE all metadata including user_id and document_id
         metadata = [
             {
-                'filename': chunk.metadata.get('filename', ''),
-                'format': chunk.metadata.get('format', ''),
+                **chunk.metadata,  # Keep all existing metadata
                 'page': chunk.page_number,
                 'section': chunk.section
             }
@@ -180,7 +179,8 @@ class HybridSearchEngine:
         self,
         query: str,
         top_k: int = 5,
-        use_hybrid: bool = True
+        use_hybrid: bool = True,
+        user_id: Optional[str] = None
     ) -> List[HybridSearchResult]:
         """
         Search using hybrid approach
@@ -189,30 +189,36 @@ class HybridSearchEngine:
             query: Search query
             top_k: Number of results to return
             use_hybrid: If True, combine vector and keyword. If False, use vector only.
+            user_id: Optional user ID to filter results (multi-tenant isolation)
             
         Returns:
-            List of HybridSearchResult objects
+            List of HybridSearchResult objects filtered by user_id if provided
         """
         if not use_hybrid:
             # Vector search only
-            return self._vector_search_only(query, top_k)
+            results = self._vector_search_only(query, top_k * 3)  # Get more for filtering
+        else:
+            # Get vector search results
+            embeddings_engine = OllamaEmbeddings()
+            query_embedding = embeddings_engine.generate_embedding(query)
+            vector_results = self.vector_store.search(query_embedding, top_k * 3)  # Get more for fusion & filtering
+            
+            # Get keyword search results
+            keyword_results = self.bm25_search.search(query, top_k * 3)
+            
+            # Combine results using reciprocal rank fusion
+            results = self._reciprocal_rank_fusion(
+                vector_results,
+                keyword_results,
+                top_k * 3  # More results before filtering
+            )
         
-        # Get vector search results
-        embeddings_engine = OllamaEmbeddings()
-        query_embedding = embeddings_engine.generate_embedding(query)
-        vector_results = self.vector_store.search(query_embedding, top_k * 2)  # Get more for fusion
+        # Filter by user_id if provided (multi-tenant isolation)
+        if user_id:
+            results = [r for r in results if r.metadata.get('user_id') == user_id]
         
-        # Get keyword search results
-        keyword_results = self.bm25_search.search(query, top_k * 2)
-        
-        # Combine results using reciprocal rank fusion
-        combined = self._reciprocal_rank_fusion(
-            vector_results,
-            keyword_results,
-            top_k
-        )
-        
-        return combined
+        # Return top_k after filtering
+        return results[:top_k]
     
     def _vector_search_only(self, query: str, top_k: int) -> List[HybridSearchResult]:
         """Vector search only (fallback)"""
@@ -341,8 +347,16 @@ class HybridSearchEngine:
 _global_hybrid_search: Optional[HybridSearchEngine] = None
 
 
-def get_hybrid_search() -> HybridSearchEngine:
-    """Get or create the global hybrid search instance"""
+def get_hybrid_search(user_id: Optional[str] = None) -> HybridSearchEngine:
+    """
+    Get or create the global hybrid search instance
+    
+    Args:
+        user_id: Optional user ID for multi-tenant filtering (stored in metadata)
+    
+    Note: Currently uses a shared index with user_id in metadata.
+    For production, consider per-user indices for better isolation.
+    """
     global _global_hybrid_search
     if _global_hybrid_search is None:
         _global_hybrid_search = HybridSearchEngine()

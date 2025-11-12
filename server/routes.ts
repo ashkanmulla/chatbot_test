@@ -160,12 +160,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add user message to conversation history (after retrieving history)
       await storage.addToConversationHistory(convId, "user", message);
       
-      // Call Python RAG service with conversation history
+      // Call Python RAG service with conversation history and user ID for multi-tenant isolation
       const pythonProcess = spawn("python3", [
         path.join(__dirname, "ai", "chat_handler.py"),
         message,
         model || "llama3.2",
         historyJson,
+        userId,  // Pass userId for multi-tenant RAG filtering
       ]);
 
       let buffer = "";
@@ -276,9 +277,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Process files and create document records
       const documentRecords = [];
-      const filePaths = [];
+      const fileDocuments = [];
       
       for (const file of files) {
+        // Validate file type
+        const allowedTypes = ['.pdf', '.docx', '.xlsx', '.html', '.txt', '.csv', '.md', '.zip'];
+        const fileExt = path.extname(file.originalname).toLowerCase();
+        if (!allowedTypes.includes(fileExt)) {
+          return res.status(400).json({ 
+            error: `Unsupported file type: ${fileExt}. Allowed types: ${allowedTypes.join(', ')}`
+          });
+        }
+        
+        // Validate file size (max 50MB)
+        const maxSize = 50 * 1024 * 1024;
+        if (file.size > maxSize) {
+          return res.status(400).json({ 
+            error: `File too large: ${file.originalname}. Maximum size is 50MB.`
+          });
+        }
+        
         const content = readFileSync(file.path);
         const hash = crypto.createHash('sha256').update(content).digest('hex');
         
@@ -289,13 +307,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Move file to permanent location
         writeFileSync(destinationPath, content);
-        filePaths.push(destinationPath);
         
         // Create document record
         const document = await storage.createDocument({
           userId,
           filename: safeName,
-          fileType: path.extname(safeName).toLowerCase(),
+          fileType: fileExt,
           fileSize: file.size,
           filePath: destinationPath,
           contentHash: hash,
@@ -304,12 +321,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         
         documentRecords.push(document);
+        
+        // Prepare for Python processing
+        fileDocuments.push({
+          documentId: document.id,
+          filePath: destinationPath,
+          filename: safeName,
+        });
       }
 
       // Process files with Python to extract chunks and add to vector store
       const pythonProcess = spawn("python3", [
         path.join(__dirname, "ai", "process_upload.py"),
-        JSON.stringify(filePaths),
+        JSON.stringify(fileDocuments),
         userId,
       ]);
 
@@ -330,25 +354,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const result = JSON.parse(pythonOutput);
             
             if (result.success) {
-              // Update all document statuses to completed
+              // Persist chunks to database and update document status
+              let totalChunks = 0;
+              
               for (const doc of documentRecords) {
-                await storage.updateDocumentStatus(doc.id, "completed", result.total_chunks / documentRecords.length);
+                const chunks = result.chunks_by_document[doc.id];
+                
+                if (chunks && chunks.length > 0) {
+                  // Save chunks to database
+                  await storage.createDocumentChunks(chunks);
+                  
+                  // Update document status to completed
+                  await storage.updateDocumentStatus(doc.id, "completed", chunks.length);
+                  totalChunks += chunks.length;
+                } else {
+                  // No chunks extracted - mark as failed
+                  await storage.updateDocumentStatus(doc.id, "failed", 0);
+                }
               }
               
               res.json({
                 success: true,
                 count: files.length,
-                chunks: result.total_chunks,
+                chunks: totalChunks,
                 processed: result.processed_files,
+                errors: result.errors,
               });
             } else {
+              // Processing failed - mark all documents as failed
+              for (const doc of documentRecords) {
+                await storage.updateDocumentStatus(doc.id, "failed", 0);
+              }
               res.status(500).json({ error: result.error || "Processing failed" });
             }
           } else {
+            // Python process failed - mark all documents as failed
+            for (const doc of documentRecords) {
+              await storage.updateDocumentStatus(doc.id, "failed", 0);
+            }
             res.status(500).json({ error: "Failed to process files" });
           }
         } catch (error) {
           console.error("Post-processing error:", error);
+          // Mark all documents as failed on error
+          for (const doc of documentRecords) {
+            await storage.updateDocumentStatus(doc.id, "failed", 0);
+          }
           res.status(500).json({ error: "Failed to complete processing" });
         }
       });

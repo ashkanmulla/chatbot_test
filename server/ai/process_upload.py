@@ -7,16 +7,16 @@ import sys
 import json
 import os
 
-def process_files(file_paths: list, user_id: str = None) -> dict:
+def process_files_with_documents(file_documents: list, user_id: str = None) -> dict:
     """
-    Process uploaded files and add them to the RAG system
+    Process uploaded files and return structured chunk data for database persistence
     
     Args:
-        file_paths: List of file paths to process
-        user_id: Optional user ID for multi-tenant support
+        file_documents: List of {documentId, filePath, filename} dicts
+        user_id: User ID for multi-tenant isolation
         
     Returns:
-        dict with processing results
+        dict with chunks data and processing results
     """
     try:
         # Import processors
@@ -25,55 +25,66 @@ def process_files(file_paths: list, user_id: str = None) -> dict:
         from zip_processor import process_zip
         from hybrid_search import get_hybrid_search
         
-        # Get hybrid search engine
-        search_engine = get_hybrid_search()
+        # Get hybrid search engine with user isolation
+        search_engine = get_hybrid_search(user_id=user_id)
         
         results = {
             'success': True,
-            'total_files': len(file_paths),
+            'total_files': len(file_documents),
             'processed_files': 0,
-            'total_chunks': 0,
+            'chunks_by_document': {},  # documentId -> list of chunks
             'errors': []
         }
         
-        for file_path in file_paths:
+        for file_doc in file_documents:
+            document_id = file_doc['documentId']
+            file_path = file_doc['filePath']
+            filename = file_doc['filename']
+            
             try:
                 # Check if file is ZIP
                 if file_path.lower().endswith('.zip'):
-                    # Process ZIP file
-                    extracted_files = process_zip(file_path)
+                    # For ZIP files, we need to handle multiple documents
+                    # For now, skip ZIP in this refactor - will handle separately
+                    results['errors'].append({
+                        'file': file_path,
+                        'error': 'ZIP files not yet supported in new pipeline'
+                    })
+                    continue
                     
-                    # Process each extracted file
-                    for extracted_file in extracted_files:
-                        try:
-                            chunks = process_document(extracted_file)
-                            
-                            # Add chunks to search engine
-                            if chunks:
-                                search_engine.add_documents([c.content for c in chunks],
-                                                          [c.metadata for c in chunks])
-                                results['total_chunks'] += len(chunks)
-                                results['processed_files'] += 1
-                                
-                        except Exception as e:
-                            results['errors'].append({
-                                'file': extracted_file,
-                                'error': str(e)
-                            })
-                else:
-                    # Process single document
-                    chunks = process_document(file_path)
+                # Process single document
+                chunks = process_document(file_path)
+                
+                if chunks:
+                    # Prepare chunk data for database
+                    chunk_list = []
                     
-                    # Add chunks to search engine
-                    if chunks:
-                        search_engine.add_documents([c.content for c in chunks],
-                                                  [c.metadata for c in chunks])
-                        results['total_chunks'] += len(chunks)
-                        results['processed_files'] += 1
+                    # Update chunk metadata with document_id and user_id for isolation
+                    for idx, chunk in enumerate(chunks):
+                        # Add document ID and user ID to chunk metadata
+                        chunk.metadata['document_id'] = document_id
+                        chunk.metadata['user_id'] = user_id
                         
+                        # Prepare chunk for database persistence
+                        chunk_data = {
+                            'documentId': document_id,
+                            'chunkIndex': idx,
+                            'content': chunk.content,
+                            'metadata': chunk.metadata
+                        }
+                        chunk_list.append(chunk_data)
+                    
+                    # Add DocumentChunk objects to search engine
+                    search_engine.add_documents(chunks)
+                    
+                    # Store chunks for database persistence
+                    results['chunks_by_document'][document_id] = chunk_list
+                    results['processed_files'] += 1
+                    
             except Exception as e:
                 results['errors'].append({
                     'file': file_path,
+                    'document_id': document_id,
                     'error': str(e)
                 })
         
@@ -88,21 +99,21 @@ def process_files(file_paths: list, user_id: str = None) -> dict:
 def main():
     """Command-line interface"""
     if len(sys.argv) < 2:
-        print(json.dumps({'error': 'Missing file paths parameter'}), flush=True)
+        print(json.dumps({'error': 'Missing file documents parameter'}), flush=True)
         sys.exit(1)
     
-    # Parse file paths from command line
+    # Parse file documents from command line
     try:
-        file_paths = json.loads(sys.argv[1])
+        file_documents = json.loads(sys.argv[1])
         user_id = sys.argv[2] if len(sys.argv) > 2 else None
     except json.JSONDecodeError:
-        print(json.dumps({'error': 'Invalid JSON file paths'}), flush=True)
+        print(json.dumps({'error': 'Invalid JSON file documents'}), flush=True)
         sys.exit(1)
     
-    # Process files
-    result = process_files(file_paths, user_id)
+    # Process files with document IDs
+    result = process_files_with_documents(file_documents, user_id)
     
-    # Output result
+    # Output result as JSON
     print(json.dumps(result), flush=True)
 
 if __name__ == "__main__":

@@ -45,6 +45,12 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 - Context-aware responses
 - Document embeddings
 
+✅ **Interactive Visualizations**
+- Automatic chart generation (bar, line, pie charts)
+- Data visualization from AI responses
+- Interactive and responsive charts
+- Tables with styled formatting
+
 ✅ **Professional Design**
 - Exact color scheme (#10A37F primary)
 - Responsive layout
@@ -119,9 +125,10 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 ├── shared/                     # Shared types
 │   └── schema.ts              # TypeScript schemas
 │
-├── README.md                   # Comprehensive guide
-├── SETUP_INSTRUCTIONS.md       # Step-by-step setup
-└── LOCAL_SETUP_GUIDE.md        # Complete local laptop setup guide
+├── README.md                       # Comprehensive guide
+├── SETUP_INSTRUCTIONS.md           # Step-by-step setup
+├── LOCAL_SETUP_GUIDE.md            # Complete local laptop setup guide
+└── DOWNLOAD_AND_SETUP_GUIDE.md     # How to download from Replit and run locally
 ```
 
 ## API Endpoints

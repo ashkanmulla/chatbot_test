@@ -178,6 +178,14 @@ def main():
     # Build complete prompt with context
     prompt_parts = []
     
+    # Add system instructions for chart generation
+    prompt_parts.append("You are UAEGPT, an AI assistant with visualization capabilities.")
+    prompt_parts.append("\n📊 CHART GENERATION:")
+    prompt_parts.append("When data is numerical or comparative, create interactive charts using JSON format:")
+    prompt_parts.append('```json\n{"type": "bar", "title": "Title", "data": [{"name": "A", "value": 10}], "xKey": "name", "yKey": "value"}\n```')
+    prompt_parts.append("Available types: 'bar' (comparisons), 'line' (trends), 'pie' (proportions)")
+    prompt_parts.append("Always include data, title, and appropriate keys.\n")
+    
     if conv_context:
         prompt_parts.append(f"Previous conversation:\n{conv_context}\n")
     
@@ -188,7 +196,7 @@ def main():
     if web_context:
         prompt_parts.append(f"Web search results:\n{web_context}")
     
-    prompt_parts.append(f"User: {message}\nAssistant:")
+    prompt_parts.append(f"\nUser: {message}\nAssistant:")
     
     prompt = "\n".join(prompt_parts)
     

@@ -2,15 +2,15 @@ import { Sun, Zap, AlertTriangle } from "lucide-react";
 
 export default function EmptyState() {
   const examples = [
-    "Explain quantum computing in simple terms",
-    "Got any creative ideas for a 10 year old's birthday?",
-    "How do I make an HTTP request in Javascript?",
+    "Create a bar chart: Sales Jan 100, Feb 150, Mar 200",
+    "Show me a line chart of temperature: Mon 20°C, Tue 22°C, Wed 25°C",
+    "Make a pie chart: Apples 40%, Oranges 30%, Bananas 30%",
   ];
 
   const capabilities = [
-    "Remembers what user said earlier in the conversation",
-    "Allows user to provide follow-up corrections",
-    "Trained to decline inappropriate requests",
+    "Generate interactive charts and graphs automatically",
+    "Upload and analyze documents (PDF, DOCX, XLSX, etc.)",
+    "Search the web for current information",
   ];
 
   const limitations = [

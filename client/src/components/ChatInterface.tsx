@@ -52,30 +52,73 @@ export default function ChatInterface() {
     scrollToBottom();
   }, [activeConversation?.messages, isLoading]);
 
-  const createNewConversation = () => {
-    const newConv: Conversation = {
-      id: Date.now().toString(),
-      title: "New conversation",
-      messages: [],
-      updatedAt: new Date(),
-    };
-    setConversations((prev) => [newConv, ...prev]);
-    setActiveConversationId(newConv.id);
+  const createNewConversation = async () => {
+    try {
+      const sessionId = sessionStorage.getItem("sessionId");
+      const response = await fetch("/api/conversations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Session-Id": sessionId || "",
+        },
+        body: JSON.stringify({
+          model: selectedModel,
+        }),
+      });
+
+      if (!response.ok) {
+        console.error("Failed to create conversation");
+        return;
+      }
+
+      const backendConv = await response.json();
+      const newConv: Conversation = {
+        id: backendConv.id,
+        title: backendConv.title || "New conversation",
+        messages: [],
+        updatedAt: new Date(backendConv.updatedAt),
+      };
+      setConversations((prev) => [newConv, ...prev]);
+      setActiveConversationId(newConv.id);
+    } catch (error) {
+      console.error("Error creating conversation:", error);
+    }
   };
 
   const handleSend = async (content: string) => {
     let convId = activeConversationId;
     
+    // Create conversation in backend if none exists
     if (!convId) {
-      const newConv: Conversation = {
-        id: Date.now().toString(),
-        title: "New conversation",
-        messages: [],
-        updatedAt: new Date(),
-      };
-      setConversations((prev) => [newConv, ...prev]);
-      setActiveConversationId(newConv.id);
-      convId = newConv.id;
+      try {
+        const sessionId = sessionStorage.getItem("sessionId");
+        const response = await fetch("/api/conversations", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Session-Id": sessionId || "",
+          },
+          body: JSON.stringify({
+            model: selectedModel,
+          }),
+        });
+
+        if (response.ok) {
+          const backendConv = await response.json();
+          convId = backendConv.id;
+          const newConv: Conversation = {
+            id: backendConv.id,
+            title: backendConv.title || content.slice(0, 30),
+            messages: [],
+            updatedAt: new Date(backendConv.updatedAt),
+          };
+          setConversations((prev) => [newConv, ...prev]);
+          setActiveConversationId(convId);
+        }
+      } catch (error) {
+        console.error("Failed to create conversation:", error);
+        return;
+      }
     }
 
     const userMessage: Message = {

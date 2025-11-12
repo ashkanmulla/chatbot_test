@@ -16,24 +16,95 @@ const upload = multer({ dest: "database/temp/" });
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Login endpoint
-  app.post("/api/auth/login", (req, res) => {
+  app.post("/api/auth/login", async (req, res) => {
     const { username, password } = req.body;
-    const sessionId = login(username, password);
+    const result = await login(username, password);
     
-    if (sessionId) {
-      res.json({ success: true, sessionId });
+    if (result) {
+      res.json({ success: true, sessionId: result.sessionId, userId: result.userId });
     } else {
       res.status(401).json({ error: "Invalid credentials" });
     }
   });
 
   // Logout endpoint
-  app.post("/api/auth/logout", (req, res) => {
+  app.post("/api/auth/logout", async (req, res) => {
     const sessionId = req.headers['x-session-id'] as string;
     if (sessionId) {
-      logout(sessionId);
+      await logout(sessionId);
     }
     res.json({ success: true });
+  });
+
+  // Conversation management endpoints (protected)
+  app.post("/api/conversations", authMiddleware, async (req, res) => {
+    try {
+      const userId = (req as any).userId;
+      const { model } = req.body;
+      
+      const conversation = await storage.createConversation({
+        userId,
+        model: model || "llama3.2",
+        title: null,
+      });
+      
+      res.json(conversation);
+    } catch (error) {
+      console.error("Create conversation error:", error);
+      res.status(500).json({ error: "Failed to create conversation" });
+    }
+  });
+
+  app.get("/api/conversations", authMiddleware, async (req, res) => {
+    try {
+      const userId = (req as any).userId;
+      const conversations = await storage.getUserConversations(userId);
+      res.json(conversations);
+    } catch (error) {
+      console.error("Get conversations error:", error);
+      res.status(500).json({ error: "Failed to get conversations" });
+    }
+  });
+
+  app.get("/api/conversations/:id", authMiddleware, async (req, res) => {
+    try {
+      const conversation = await storage.getConversation(req.params.id);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+      
+      // Check if user owns this conversation
+      const userId = (req as any).userId;
+      if (conversation.userId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+      
+      res.json(conversation);
+    } catch (error) {
+      console.error("Get conversation error:", error);
+      res.status(500).json({ error: "Failed to get conversation" });
+    }
+  });
+
+  app.get("/api/conversations/:id/messages", authMiddleware, async (req, res) => {
+    try {
+      const conversation = await storage.getConversation(req.params.id);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+      
+      // Check if user owns this conversation
+      const userId = (req as any).userId;
+      if (conversation.userId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+      
+      const messages = await storage.getConversationMessages(req.params.id);
+      res.json(messages);
+    } catch (error) {
+      console.error("Get messages error:", error);
+      res.status(500).json({ error: "Failed to get messages" });
+    }
   });
 
   // Chat API endpoint - streams responses from Ollama (protected)
@@ -44,7 +115,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "Message is required" });
     }
 
-    const convId = conversationId || "default";
+    const userId = (req as any).userId;
+    let convId = conversationId;
+    
+    // If no conversation ID provided, create a new conversation
+    if (!convId) {
+      try {
+        const newConv = await storage.createConversation({
+          userId,
+          model: model || "llama3.2",
+          title: message.substring(0, 50),
+        });
+        convId = newConv.id;
+      } catch (error) {
+        console.error("Failed to create conversation:", error);
+        return res.status(500).json({ error: "Failed to create conversation" });
+      }
+    } else {
+      // CRITICAL SECURITY: Verify conversation ownership before accessing
+      try {
+        const conversation = await storage.getConversation(convId);
+        if (!conversation) {
+          return res.status(404).json({ error: "Conversation not found" });
+        }
+        if (conversation.userId !== userId) {
+          return res.status(403).json({ error: "Forbidden: You don't own this conversation" });
+        }
+      } catch (error) {
+        console.error("Failed to verify conversation:", error);
+        return res.status(500).json({ error: "Failed to verify conversation" });
+      }
+    }
 
     // Set headers for SSE (Server-Sent Events)
     res.setHeader("Content-Type", "text/event-stream");

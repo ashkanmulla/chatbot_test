@@ -26,6 +26,10 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 - Light sidebar with conversation history
 - Model selector (Auto, Instant, Thinking, Pro)
 - Real-time streaming responses
+- **Dropdown menu under "+" button** with Upload and Web Search options
+- **Visible thinking indicators** ("Thinking...", "Searching the web...")
+- **Mic icon on right side** for voice input (UI placeholder)
+- **Send arrow icon** for submitting messages
 - Search chats functionality
 - Project organization
 
@@ -55,6 +59,17 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 - **UI Redesign**: ChatGPT-style interface with Examples/Capabilities/Limitations
 - **RAG Data Persistence**: Chunks saved to database, survives server restarts
 - **Multi-Tenant Security**: User isolation via user_id filtering in search
+- **UX Enhancements (Latest)**:
+  * **Dropdown menu** under "+" button with Upload Document and Web Search
+  * **Web search toggle** with visual indicator (green checkmark when active)
+  * **Thinking indicators** visible in chat ("Thinking...", "Searching the web...")
+  * **Send icon** changed to arrow (ChatGPT-style)
+  * **Mic icon** positioned on right side of input
+  * Web search flag propagated through entire backend pipeline
+- **Local Setup Documentation**:
+  * Created `LOCAL_SETUP_GUIDE.md` with comprehensive laptop setup instructions
+  * Covers Ollama installation, Python dependencies, database setup
+  * Includes troubleshooting and performance optimization tips
 - **Critical Bug Fixes**:
   * Type mismatch in add_documents() resolved
   * Metadata preservation (user_id, document_id) in vector store
@@ -105,7 +120,8 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 │   └── schema.ts              # TypeScript schemas
 │
 ├── README.md                   # Comprehensive guide
-└── SETUP_INSTRUCTIONS.md       # Step-by-step setup
+├── SETUP_INSTRUCTIONS.md       # Step-by-step setup
+└── LOCAL_SETUP_GUIDE.md        # Complete local laptop setup guide
 ```
 
 ## API Endpoints
@@ -117,11 +133,16 @@ Stream AI responses via Server-Sent Events
 ```json
 {
   "message": "What is AI?",
-  "conversationId": "optional-id"
+  "conversationId": "optional-id",
+  "model": "llama3.2",
+  "useWebSearch": false
 }
 ```
 
-**Response:** SSE stream with chunks
+**Response:** 
+- SSE stream with reasoning events (`{"reasoning": "Thinking..."}`)
+- Followed by content chunks (`{"content": "..."}`)
+- Ends with `[DONE]`
 
 ### POST /api/documents/upload
 Upload documents for RAG

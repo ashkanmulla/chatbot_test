@@ -192,7 +192,7 @@ export default function ChatInputNew({
           </div>
         </form>
         <p className="text-xs text-center text-[#8E8E8E] mt-2">
-          UAEGPT can make mistakes. Check important info.
+          PureCSGPT can make mistakes. Check important info.
         </p>
       </div>
     </div>

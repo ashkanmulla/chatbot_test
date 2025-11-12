@@ -23,7 +23,7 @@ export default function EmptyState() {
     <div className="flex flex-col items-center justify-center h-full px-4 py-8">
       <div className="max-w-4xl w-full">
         <h1 className="text-4xl font-semibold text-center text-[#2F2F2F] mb-12">
-          UAEGPT
+          PureCSGPT
         </h1>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

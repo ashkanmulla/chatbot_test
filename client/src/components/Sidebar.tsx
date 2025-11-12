@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PanelLeft, SquarePen, Search, Folder } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import logoImage from "@assets/download_1762935821162.jpg";
 
 export interface Conversation {
   id: string;
@@ -55,6 +56,10 @@ export default function Sidebar({
       >
         <div className="p-2 space-y-1">
           <div className="flex items-center justify-between px-2 py-1">
+            <div className="flex items-center gap-2">
+              <img src={logoImage} alt="PureCSGPT" className="w-8 h-8 rounded-lg" />
+              <span className="text-lg font-semibold text-[#2F2F2F]">PureCSGPT</span>
+            </div>
             <Button
               variant="ghost"
               size="icon"

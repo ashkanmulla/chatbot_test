@@ -1,11 +1,19 @@
 import VisualizationRenderer from "./VisualizationRenderer";
+import { Loader2 } from "lucide-react";
 
 export interface ChatMessageNewProps {
   role: "user" | "assistant";
   content: string;
+  isThinking?: boolean;
+  thinkingText?: string;
 }
 
-export default function ChatMessageNew({ role, content }: ChatMessageNewProps) {
+export default function ChatMessageNew({ 
+  role, 
+  content, 
+  isThinking = false,
+  thinkingText = "Thinking..."
+}: ChatMessageNewProps) {
   const isUser = role === "user";
 
   return (
@@ -28,7 +36,15 @@ export default function ChatMessageNew({ role, content }: ChatMessageNewProps) {
               {content}
             </p>
           ) : (
-            <VisualizationRenderer content={content} />
+            <>
+              {isThinking && !content && (
+                <div className="flex items-center gap-2 text-[#6B6B6B]" data-testid="thinking-indicator">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span className="text-sm italic">{thinkingText}</span>
+                </div>
+              )}
+              {content && <VisualizationRenderer content={content} />}
+            </>
           )}
         </div>
       </div>

@@ -147,6 +147,7 @@ def main():
     model = sys.argv[2] if len(sys.argv) > 2 else "llama3.2"
     conversation_history_json = sys.argv[3] if len(sys.argv) > 3 else "[]"
     user_id = sys.argv[4] if len(sys.argv) > 4 else None
+    force_web_search = sys.argv[5] == "1" if len(sys.argv) > 5 else False
     
     # Parse conversation history from JSON
     try:
@@ -157,8 +158,8 @@ def main():
     # Search uploaded documents (RAG) with user isolation
     doc_context = search_documents(message, user_id=user_id, top_k=5)
     
-    # Determine if we need web search
-    use_web = should_use_web_search(message)
+    # Determine if we need web search (forced by user or auto-detected)
+    use_web = force_web_search or should_use_web_search(message)
     
     # Build context from web search if needed
     web_context = ""

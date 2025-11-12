@@ -1,10 +1,16 @@
 import { useState, useRef } from "react";
-import { Plus, Mic, Paperclip } from "lucide-react";
+import { Plus, Mic, Upload, Globe, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export interface ChatInputNewProps {
-  onSend: (message: string) => void;
+  onSend: (message: string, useWebSearch?: boolean) => void;
   disabled?: boolean;
   placeholder?: string;
 }
@@ -15,14 +21,16 @@ export default function ChatInputNew({
   placeholder = "Ask anything",
 }: ChatInputNewProps) {
   const [input, setInput] = useState("");
+  const [useWebSearch, setUseWebSearch] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (input.trim() && !disabled) {
-      onSend(input.trim());
+      onSend(input.trim(), useWebSearch);
       setInput("");
+      setUseWebSearch(false); // Reset web search toggle after sending
     }
   };
 
@@ -113,21 +121,52 @@ export default function ChatInputNew({
             data-testid="file-input"
           />
           <div className="relative flex items-center gap-2 bg-white rounded-full border border-[#D1D1D1] shadow-sm px-4 py-2.5 focus-within:border-[#10A37F] transition-colors">
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              onClick={() => fileInputRef.current?.click()}
-              className="h-8 w-8 rounded-full text-[#6B6B6B] hover:bg-[#F5F5F5]"
-              data-testid="button-upload"
-            >
-              <Plus size={20} />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 rounded-full text-[#6B6B6B] hover:bg-[#F5F5F5]"
+                  data-testid="button-menu"
+                >
+                  <Plus size={20} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-48">
+                <DropdownMenuItem
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex items-center gap-2 cursor-pointer"
+                  data-testid="menu-upload"
+                >
+                  <Upload size={16} />
+                  <span>Upload Document</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setUseWebSearch(!useWebSearch);
+                    toast({
+                      title: useWebSearch ? "Web Search Disabled" : "Web Search Enabled",
+                      description: useWebSearch 
+                        ? "Next message will use local knowledge only" 
+                        : "Next message will search the web for current information",
+                    });
+                  }}
+                  className="flex items-center gap-2 cursor-pointer"
+                  data-testid="menu-websearch"
+                >
+                  <Globe size={16} className={useWebSearch ? "text-[#10A37F]" : ""} />
+                  <span className={useWebSearch ? "text-[#10A37F] font-medium" : ""}>
+                    Web Search {useWebSearch ? "✓" : ""}
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={placeholder}
+              placeholder={useWebSearch ? "Search the web..." : placeholder}
               disabled={disabled}
               className="flex-1 bg-transparent text-base outline-none placeholder:text-[#8E8E8E]"
               data-testid="input-message"
@@ -137,6 +176,7 @@ export default function ChatInputNew({
               size="icon"
               variant="ghost"
               className="h-8 w-8 rounded-full text-[#6B6B6B] hover:bg-[#F5F5F5]"
+              data-testid="button-mic"
             >
               <Mic size={20} />
             </Button>
@@ -147,7 +187,7 @@ export default function ChatInputNew({
               className="h-8 w-8 rounded-full bg-black hover:bg-black/90 text-white disabled:opacity-30 disabled:bg-[#D7D7D7]"
               data-testid="button-send"
             >
-              <Paperclip size={18} />
+              <Send size={18} />
             </Button>
           </div>
         </form>

@@ -109,7 +109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Chat API endpoint - streams responses from Ollama (protected)
   app.post("/api/chat", authMiddleware, async (req, res) => {
-    const { message, conversationId, model } = req.body;
+    const { message, conversationId, model, useWebSearch } = req.body;
 
     if (!message) {
       return res.status(400).json({ error: "Message is required" });
@@ -160,6 +160,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add user message to conversation history (after retrieving history)
       await storage.addToConversationHistory(convId, "user", message);
       
+      // Send thinking indicator for web search
+      if (useWebSearch) {
+        res.write(`data: ${JSON.stringify({ reasoning: "Searching the web..." })}\n\n`);
+      } else {
+        res.write(`data: ${JSON.stringify({ reasoning: "Thinking..." })}\n\n`);
+      }
+      
       // Call Python RAG service with conversation history and user ID for multi-tenant isolation
       const pythonProcess = spawn("python3", [
         path.join(__dirname, "ai", "chat_handler.py"),
@@ -167,6 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         model || "llama3.2",
         historyJson,
         userId,  // Pass userId for multi-tenant RAG filtering
+        useWebSearch ? "1" : "0", // Pass web search flag (5th argument)
       ]);
 
       let buffer = "";
@@ -338,8 +346,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Process files and create document records
-      const documentRecords = [];
-      const fileDocuments = [];
+      const documentRecords: any[] = [];
+      const fileDocuments: any[] = [];
       
       for (const file of files) {
         // Validate file type

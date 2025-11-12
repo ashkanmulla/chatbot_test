@@ -85,7 +85,7 @@ export default function ChatInterface() {
     }
   };
 
-  const handleSend = async (content: string) => {
+  const handleSend = async (content: string, useWebSearch = false) => {
     let convId = activeConversationId;
     
     // Create conversation in backend if none exists
@@ -161,6 +161,7 @@ export default function ChatInterface() {
           message: content,
           conversationId: convId,
           model: selectedModel,
+          useWebSearch, // Pass web search flag to backend
         }),
       });
 

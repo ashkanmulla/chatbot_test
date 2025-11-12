@@ -6,7 +6,7 @@ Enhanced Chat Handler with Ollama + RAG + Web Search
 import sys
 import json
 import os
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 def should_use_web_search(query: str) -> bool:
     """Determine if web search is needed"""
@@ -16,6 +16,61 @@ def should_use_web_search(query: str) -> bool:
         "weather", "stock", "price"
     ]
     return any(indicator in query.lower() for indicator in search_indicators)
+
+def search_documents(query: str, top_k: int = 5) -> Optional[str]:
+    """
+    Search uploaded documents using hybrid RAG
+    
+    Returns formatted context string with citations, or None if no documents
+    """
+    try:
+        # Import hybrid search engine
+        sys.path.insert(0, os.path.dirname(__file__))
+        from hybrid_search import get_hybrid_search
+        
+        # Get hybrid search engine
+        search_engine = get_hybrid_search()
+        
+        # Check if there are any documents
+        stats = search_engine.get_stats()
+        if stats['total_documents'] == 0:
+            return None
+        
+        # Perform hybrid search
+        results = search_engine.search(query, top_k=top_k, use_hybrid=True)
+        
+        if not results:
+            return None
+        
+        # Format results with citations
+        context_parts = ["Retrieved information from uploaded documents:\n"]
+        
+        for idx, result in enumerate(results, start=1):
+            # Extract metadata
+            filename = result.metadata.get('filename', 'Unknown')
+            page = result.metadata.get('page')
+            section = result.section
+            
+            # Build citation
+            citation_parts = [f"[{idx}]", filename]
+            if page:
+                citation_parts.append(f"page {page}")
+            if section:
+                citation_parts.append(f"section '{section}'")
+            citation = " - ".join(citation_parts)
+            
+            # Add content with citation
+            context_parts.append(f"\n{citation}:")
+            context_parts.append(f"{result.content}\n")
+        
+        return "\n".join(context_parts)
+    
+    except ImportError as e:
+        print(json.dumps({"warning": f"RAG import failed: {str(e)}"}), file=sys.stderr, flush=True)
+        return None
+    except Exception as e:
+        print(json.dumps({"warning": f"Document search failed: {str(e)}"}), file=sys.stderr, flush=True)
+        return None
 
 def format_conversation_context(history: List[Dict]) -> str:
     """Format conversation history into context string"""
@@ -93,6 +148,9 @@ def main():
     except json.JSONDecodeError:
         conversation_history = []
     
+    # Search uploaded documents (RAG)
+    doc_context = search_documents(message, top_k=5)
+    
     # Determine if we need web search
     use_web = should_use_web_search(message)
     
@@ -115,6 +173,10 @@ def main():
     
     if conv_context:
         prompt_parts.append(f"Previous conversation:\n{conv_context}\n")
+    
+    if doc_context:
+        prompt_parts.append(f"{doc_context}\n")
+        prompt_parts.append("Please answer the user's question based on the retrieved documents above. Cite sources using [1], [2], etc.")
     
     if web_context:
         prompt_parts.append(f"Web search results:\n{web_context}")

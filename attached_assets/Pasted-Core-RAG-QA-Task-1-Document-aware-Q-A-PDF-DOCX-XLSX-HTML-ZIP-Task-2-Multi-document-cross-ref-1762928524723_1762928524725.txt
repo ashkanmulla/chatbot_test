@@ -1,0 +1,199 @@
+Core RAG & QA
+
+Task 1. Document-aware Q&A (PDF/DOCX/XLSX/HTML/ZIP).
+Task 2. Multi-document cross-reference answers.
+Task 3. Hybrid retrieval (vector + BM25).
+Task 4. Re-ranking (cross-encoder, e.g., bge reranker).
+Task 5. Source citations with page/section anchors.
+Task 6. Confidence scoring (low/med/high).
+Task 7. Adaptive chunking by headings + semantics.
+Task 8. Per-chunk language detection & routing.
+Task 9. Query filters (date, tag, source, language).
+Task 10. Recency bias toggle (last 30/90 days).
+Task 11. FAQ auto-generation from corpus.
+Task 12. Intent modes (Answer/Summarize/Compare/Extract/Chart/Write email).
+Task 13. Table-aware QA (detect & use tables).
+Task 14. Structured extraction (entities, KPIs).
+Task 15. Long-context stitching (map-reduce).
+Task 16. Multi-hop retrieval (chain-of-retrieval).
+
+Web Search & External Knowledge
+
+Task 17. “Needs web?” classifier.
+Task 18. Live web search (Tavily/Brave/SerpAPI).
+Task 19. Domain allow/deny lists.
+Task 20. Region bias (UAE-first results).
+Task 21. HTML cleaner + boilerplate removal.
+Task 22. Temporary web docs (TTL) embedded into RAG.
+Task 23. News freshness window control.
+Task 24. Per-tenant web search toggle.
+
+Reasoning Visibility (safe & explainable)
+
+Task 25. Streaming status stages: Retrieving → Reranking → Analyzing → Generating.
+Task 26. Evidence panel (snippets with highlights).
+Task 27. “Why this answer” rationale summary (no raw chain-of-thought).
+Task 28. Tool trace panel (what tools ran).
+Task 29. Per-source confidence badges.
+Task 30. “Explain how I answered” button.
+Task 31. Disputed facts flag (low agreement across sources).
+Task 32. Compare evidence across docs side-by-side.
+
+Streaming UX & Chat Experience
+
+Task 33. SSE-based token streaming.
+Task 34. “Thinking…” animation & progress stepper.
+Task 35. Typing indicator + latency timer.
+Task 36. Markdown rendering with code blocks.
+Task 37. Inline citations clickable to source previews.
+Task 38. Pinned messages & bookmarks.
+Task 39. Message edit & regenerate variants.
+Task 40. Draft → Approve workflow for sensitive answers.
+Task 41. Per-message thumbs up/down + comment.
+
+Rich Outputs (tables, charts, images)
+
+Task 42. Result blocks JSON (tables/charts/images).
+Task 43. Client-side charts (Recharts/Plotly/Chart.js).
+Task 44. Server-side charts (matplotlib → PNG) for locked tenants.
+Task 45. Mermaid diagrams rendering (flows, org charts).
+Task 46. Auto-table extraction (pdfplumber/Camelot).
+Task 47. Table export (CSV/XLSX).
+Task 48. Report export (PDF/Word).
+Task 49. Image thumbnails for sources.
+Task 50. Image OCR ingestion (tesseract/pytesseract option).
+
+File Ingestion & Connectors
+
+Task 51. Drag-and-drop multi-file upload.
+Task 52. ZIP expansion & batch indexing.
+Task 53. Watch folders (SharePoint/Drive/S3) for auto-reindex.
+Task 54. Confluence/SharePoint connectors.
+Task 55. Email inbox ingestion (IMAP/Graph) with policies.
+Task 56. Database connector (Postgres/MySQL/SQL Server) read-only.
+Task 57. CRM/Helpdesk connectors (Salesforce/Zendesk/Freshdesk).
+Task 58. File virus scan & type validation.
+Task 59. Duplicate detection & dedup.
+
+Memory & Personalization
+
+Task 60. Short-term conversation memory (within thread).
+Task 61. Long-term memory by tenant/user (configurable).
+Task 62. Memory topics whitelist/blacklist.
+Task 63. Memory purge controls per tenant.
+Task 64. Persona presets (tone, verbosity, formality).
+Task 65. Prompt templates per department (HR/Legal/Sales).
+Task 66. Saved workflows (“playbooks”).
+
+Multi-Tenancy & Theming
+
+Task 67. Tenant isolation at DB/object store/vector index.
+Task 68. Per-tenant branding (logo/colors/name).
+Task 69. Feature flags per plan (Basic/Pro/Enterprise).
+Task 70. Per-tenant LLM routing (cloud/local).
+Task 71. Per-tenant retention & PII policies.
+Task 72. Per-tenant rate limits & quotas.
+
+Security & Compliance
+
+Task 73. SSO (SAML/OIDC) + MFA support.
+Task 74. RBAC (viewer/analyst/admin + custom roles).
+Task 75. Row-level security by tenant.
+Task 76. Encryption at rest (KMS/Vault) & in transit (TLS).
+Task 77. PII redaction (Presidio/regex pack).
+Task 78. Admin-controlled web search toggle.
+Task 79. Data residency (on-prem/offline mode with Ollama).
+Task 80. Audit logs (uploads, queries, generations).
+Task 81. Legal hold & export for audits.
+Task 82. Content safety filters (profanity, policy pack).
+Task 83. Prompt injection mitigation (allowlist tools, sanitizers).
+Task 84. Rate limiting & abuse detection.
+
+Admin Console & Ops
+
+Task 85. Tenant config UI (models, keys, policies).
+Task 86. Connectors management UI.
+Task 87. Index status & reindex actions.
+Task 88. Job queue monitor (indexing/extraction).
+Task 89. Per-tenant usage dashboards (tokens, storage, queries).
+Task 90. Cost controls (caps, alerts).
+Task 91. Model A/B routing & rollback.
+Task 92. Bulk import/export of settings.
+Task 93. API keys per tenant with scopes.
+Task 94. Secrets management (Vault/KMS).
+
+Analytics, Quality & Feedback
+
+Task 95. Top queries & unanswered topics.
+Task 96. Answerable% and accuracy trend.
+Task 97. RAG evals (RAGAS/TruLens nightly).
+Task 98. Feedback review queue (human-in-the-loop).
+Task 99. Heatmaps: docs most cited.
+Task 100. Latency & token usage analytics.
+Task 101. Semantic search analytics (zero-hit queries).
+Task 102. Export analytics CSV.
+
+Internationalization & Accessibility
+
+Task 103. Bilingual UI (English/Arabic) with RTL support.
+Task 104. Translation mode EN↔AR for answers.
+Task 105. i18n for dates/numbers (GCC locale).
+Task 106. WCAG AA color/contrast & keyboard nav.
+Task 107. Screen-reader friendly components.
+
+Performance & Reliability
+
+Task 108. Caching of frequent embeddings & search results.
+Task 109. Batch embedding jobs & back-pressure.
+Task 110. Top-K cap & token budgeting per mode.
+Task 111. Circuit breakers for flaky connectors.
+Task 112. Streaming via SSE with heartbeat & auto-reconnect.
+Task 113. Horizontal scaling (workers, API).
+Task 114. Observability: OpenTelemetry traces + Grafana.
+
+Testing & Governance
+
+Task 115. Golden Q&A sets per tenant (regression).
+Task 116. Prompt unit tests (assert structure/citations).
+Task 117. Data quality checks on ingestion.
+Task 118. Red team prompts & jailbreak test suite.
+Task 119. Synthetic load tests (streaming + uploads).
+Task 120. Versioned indices & rollback plan.
+
+Developer & Deployment Experience
+
+Task 121. Docker Compose for local (API, worker, Postgres+pgvector, MinIO, Redis, Nginx).
+Task 122. Helm charts/Kustomize for Kubernetes (AKS/EKS/OpenShift).
+Task 123. SSE-compatible ingress (Nginx/Traefik).
+Task 124. Blue/green deploys for API & workers.
+Task 125. Migrations & seed scripts (tenants, roles).
+Task 126. CLI for admin ops (create-tenant, rotate-keys).
+Task 127. Feature flag service (config-driven).
+Task 128. Postmortem templates & runbooks.
+
+Productivity & End-User Goodies
+
+Task 129. Chat to PDF/Word export with branding.
+Task 130. Email composer from answer (“Send via Outlook/Gmail” link stub).
+Task 131. Snippets library (approved answer blocks).
+Task 132. Scheduled reports (weekly summaries).
+Task 133. “Ask this page/section only” quick filter.
+Task 134. Compare two documents with diff table.
+Task 135. Prompt presets per team (HR policy Q&A, Sales proposal, Legal clause finder).
+Task 136. Dark/light mode & mobile responsive.
+
+Tech picks that fit your asks
+
+Streaming & “Thinking” UI: SSE on backend; React EventSource; Tailwind or Framer Motion for animations.
+
+Charts/Graphs in answers: Recharts or Plotly (client-side), optional matplotlib → PNG (server-side).
+
+Images/diagrams: Mermaid for diagrams; thumbnails from source pages; OCR when needed.
+
+Web search: Tavily/Brave/SerpAPI (cloud) or SearXNG (self-hosted).
+
+RAG stack: FastAPI + pgvector + hybrid search + reranker; LangChain/LangGraph optional.
+
+Local models for on-prem: Ollama (Llama 3.x/Qwen/Mistral) with tenant toggle.
+
+Multi-tenant config: DB-config flags + feature flags per plan.

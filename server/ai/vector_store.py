@@ -1,15 +1,74 @@
 """
 FAISS vector store for document embeddings and retrieval
+Enhanced with Ollama embeddings and DocumentChunk support
 """
 import numpy as np
 import faiss
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Dict, Any
 import pickle
 import os
+import requests
+from dataclasses import dataclass, asdict
+
+
+@dataclass
+class SearchResult:
+    """Represents a search result with score and metadata"""
+    content: str
+    score: float
+    metadata: Dict[str, Any]
+    page_number: Optional[int] = None
+    section: Optional[str] = None
+
+
+class OllamaEmbeddings:
+    """Generate embeddings using Ollama's API"""
+    
+    def __init__(self, base_url: str = "http://localhost:11434", model: str = "nomic-embed-text"):
+        """
+        Initialize Ollama embeddings
+        
+        Args:
+            base_url: Ollama API base URL
+            model: Model to use for embeddings (nomic-embed-text recommended)
+        """
+        self.base_url = base_url
+        self.model = model
+        self.embedding_dim = None
+    
+    def generate_embedding(self, text: str) -> np.ndarray:
+        """Generate embedding for a single text"""
+        try:
+            response = requests.post(
+                f"{self.base_url}/api/embeddings",
+                json={"model": self.model, "prompt": text},
+                timeout=30
+            )
+            response.raise_for_status()
+            
+            embedding = response.json()["embedding"]
+            embedding_array = np.array(embedding, dtype=np.float32)
+            
+            if self.embedding_dim is None:
+                self.embedding_dim = len(embedding_array)
+            
+            return embedding_array
+        
+        except Exception as e:
+            print(f"Ollama embedding error: {e}")
+            if self.embedding_dim is None:
+                self.embedding_dim = 768
+            return np.zeros(self.embedding_dim, dtype=np.float32)
+    
+    def generate_embeddings(self, texts: List[str]) -> np.ndarray:
+        """Generate embeddings for multiple texts"""
+        embeddings = [self.generate_embedding(text) for text in texts]
+        return np.array(embeddings, dtype=np.float32)
+
 
 class FAISSVectorStore:
-    def __init__(self, embedding_dim: int = 384, index_path: str = "data/faiss_index"):
-        self.embedding_dim = embedding_dim
+    def __init__(self, embedding_dim: Optional[int] = None, index_path: str = "data/faiss_index"):
+        self.embedding_dim = embedding_dim  # Can be None, will be auto-detected
         self.index_path = index_path
         self.index = None
         self.documents = []
@@ -21,12 +80,24 @@ class FAISSVectorStore:
         # Initialize or load index
         self.load_index()
     
-    def create_index(self):
-        """Create a new FAISS index"""
+    def create_index(self, dimension: Optional[int] = None):
+        """
+        Create a new FAISS index
+        
+        Args:
+            dimension: Embedding dimension (if None, uses self.embedding_dim)
+        """
+        if dimension is not None:
+            self.embedding_dim = dimension
+        
+        if self.embedding_dim is None:
+            raise ValueError("Cannot create index without knowing embedding dimension")
+        
         # Using L2 distance (Euclidean)
         self.index = faiss.IndexFlatL2(self.embedding_dim)
         self.documents = []
         self.metadata = []
+        print(f"Created FAISS index with dimension {self.embedding_dim}")
     
     def add_documents(
         self,
@@ -42,11 +113,24 @@ class FAISSVectorStore:
             embeddings: NumPy array of shape (n_docs, embedding_dim)
             metadata: Optional list of metadata dicts for each document
         """
-        if self.index is None:
-            self.create_index()
+        if len(embeddings) == 0:
+            return
         
         # Ensure embeddings are float32
         embeddings = embeddings.astype('float32')
+        
+        # Auto-detect dimension from embeddings
+        actual_dim = embeddings.shape[1]
+        
+        # Create or recreate index if needed
+        if self.index is None:
+            print(f"Creating new index with dimension {actual_dim}")
+            self.create_index(actual_dim)
+        elif self.embedding_dim != actual_dim:
+            print(f"Dimension mismatch! Index: {self.embedding_dim}, Embeddings: {actual_dim}")
+            print(f"Recreating index with new dimension {actual_dim}")
+            # Recreate index with new dimension
+            self.create_index(actual_dim)
         
         # Add to FAISS index
         self.index.add(embeddings)
@@ -57,6 +141,8 @@ class FAISSVectorStore:
             self.metadata.extend(metadata)
         else:
             self.metadata.extend([{}] * len(documents))
+        
+        print(f"Added {len(documents)} documents. Total: {len(self.documents)}")
         
         # Save index
         self.save_index()
@@ -123,16 +209,28 @@ class FAISSVectorStore:
                     self.documents = data['documents']
                     self.metadata = data['metadata']
                     self.embedding_dim = data['embedding_dim']
+                print(f"Loaded FAISS index with {len(self.documents)} documents, dim={self.embedding_dim}")
             except Exception as e:
                 print(f"Error loading index: {e}")
-                self.create_index()
+                # Don't create index yet - wait until we have embeddings
+                self.index = None
+                self.documents = []
+                self.metadata = []
         else:
-            self.create_index()
+            # No existing index - will be created on first add_documents()
+            print("No existing FAISS index found - will create on first use")
     
     def clear(self):
         """Clear all documents from the index"""
-        self.create_index()
-        self.save_index()
+        self.index = None
+        self.documents = []
+        self.metadata = []
+        # Don't create new index - will be created on next add_documents()
+        # Remove saved files if they exist
+        if os.path.exists(f"{self.index_path}.index"):
+            os.remove(f"{self.index_path}.index")
+        if os.path.exists(f"{self.index_path}.pkl"):
+            os.remove(f"{self.index_path}.pkl")
     
     def get_stats(self) -> dict:
         """Get statistics about the vector store"""

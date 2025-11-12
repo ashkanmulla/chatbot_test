@@ -268,13 +268,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/documents/upload-files", authMiddleware, upload.array("files", 10), async (req, res) => {
     try {
       const files = req.files as Express.Multer.File[];
+      const userId = (req as any).userId;
       
       if (!files || files.length === 0) {
         return res.status(400).json({ error: "No files provided" });
       }
 
-      // Move files to database folder with hash-based deduplication
-      const processedFiles: string[] = [];
+      // Process files and create document records
+      const documentRecords = [];
+      const filePaths = [];
       
       for (const file of files) {
         const content = readFileSync(file.path);
@@ -285,22 +287,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const filename = `${hash}_${safeName}`;
         const destinationPath = path.join("database", filename);
         
+        // Move file to permanent location
         writeFileSync(destinationPath, content);
-        processedFiles.push(destinationPath);
+        filePaths.push(destinationPath);
+        
+        // Create document record
+        const document = await storage.createDocument({
+          userId,
+          filename: safeName,
+          fileType: path.extname(safeName).toLowerCase(),
+          fileSize: file.size,
+          filePath: destinationPath,
+          contentHash: hash,
+          status: "processing",
+          chunkCount: 0,
+        });
+        
+        documentRecords.push(document);
       }
 
-      // Process files with Python vector store
+      // Process files with Python to extract chunks and add to vector store
       const pythonProcess = spawn("python3", [
-        path.join(__dirname, "ai", "vector_store.py"),
-        "add-files",
-        JSON.stringify(processedFiles),
+        path.join(__dirname, "ai", "process_upload.py"),
+        JSON.stringify(filePaths),
+        userId,
       ]);
 
-      pythonProcess.on("close", (code) => {
-        if (code === 0) {
-          res.json({ success: true, count: files.length });
-        } else {
-          res.status(500).json({ error: "Failed to index files" });
+      let pythonOutput = "";
+      
+      pythonProcess.stdout.on("data", (data) => {
+        pythonOutput += data.toString();
+      });
+
+      pythonProcess.stderr.on("data", (data) => {
+        console.error(`Python error: ${data}`);
+      });
+
+      pythonProcess.on("close", async (code) => {
+        try {
+          if (code === 0) {
+            // Parse Python output
+            const result = JSON.parse(pythonOutput);
+            
+            if (result.success) {
+              // Update all document statuses to completed
+              for (const doc of documentRecords) {
+                await storage.updateDocumentStatus(doc.id, "completed", result.total_chunks / documentRecords.length);
+              }
+              
+              res.json({
+                success: true,
+                count: files.length,
+                chunks: result.total_chunks,
+                processed: result.processed_files,
+              });
+            } else {
+              res.status(500).json({ error: result.error || "Processing failed" });
+            }
+          } else {
+            res.status(500).json({ error: "Failed to process files" });
+          }
+        } catch (error) {
+          console.error("Post-processing error:", error);
+          res.status(500).json({ error: "Failed to complete processing" });
         }
       });
     } catch (error) {

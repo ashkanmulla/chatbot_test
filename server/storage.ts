@@ -57,6 +57,9 @@ export interface IStorage {
   getUserDocuments(userId: string): Promise<Document[]>;
   getDocument(id: string): Promise<Document | undefined>;
   updateDocumentStatus(id: string, status: string, chunkCount?: number): Promise<void>;
+  createDocumentChunk(chunk: InsertDocumentChunk): Promise<DocumentChunk>;
+  createDocumentChunks(chunks: InsertDocumentChunk[]): Promise<DocumentChunk[]>;
+  getDocumentChunks(documentId: string): Promise<DocumentChunk[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -223,6 +226,31 @@ export class DatabaseStorage implements IStorage {
       .update(documents)
       .set(updateData)
       .where(eq(documents.id, id));
+  }
+
+  async createDocumentChunk(chunk: InsertDocumentChunk): Promise<DocumentChunk> {
+    const [newChunk] = await db
+      .insert(documentChunks)
+      .values(chunk)
+      .returning();
+    return newChunk;
+  }
+
+  async createDocumentChunks(chunks: InsertDocumentChunk[]): Promise<DocumentChunk[]> {
+    if (chunks.length === 0) return [];
+    const newChunks = await db
+      .insert(documentChunks)
+      .values(chunks)
+      .returning();
+    return newChunks;
+  }
+
+  async getDocumentChunks(documentId: string): Promise<DocumentChunk[]> {
+    return await db
+      .select()
+      .from(documentChunks)
+      .where(eq(documentChunks.documentId, documentId))
+      .orderBy(documentChunks.chunkIndex);
   }
 }
 

@@ -1,17 +1,7 @@
 import { useState } from "react";
-import { PanelLeft, SquarePen, Search, BookOpen, Code2, Compass, Folder, User, Upload, Globe } from "lucide-react";
+import { PanelLeft, SquarePen, Search, Folder } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import FileUploader from "./FileUploader";
 
 export interface Conversation {
   id: string;
@@ -38,7 +28,6 @@ export default function Sidebar({
   onToggle,
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   const filteredConversations = conversations.filter((conv) =>
     conv.title.toLowerCase().includes(searchQuery.toLowerCase())
@@ -89,33 +78,6 @@ export default function Sidebar({
           <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
             <Search size={18} />
             <span>Search chats</span>
-          </button>
-
-          <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
-            <DialogTrigger asChild>
-              <button 
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors"
-                data-testid="button-open-upload"
-              >
-                <Upload size={18} />
-                <span>Upload Documents</span>
-              </button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Upload Documents for RAG</DialogTitle>
-                <DialogDescription>
-                  Upload documents to enable AI to answer questions about your files. 
-                  Supports Excel, PDF, Word, ZIP, HTML, Text, CSV, and Markdown files.
-                </DialogDescription>
-              </DialogHeader>
-              <FileUploader />
-            </DialogContent>
-          </Dialog>
-
-          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
-            <Globe size={18} />
-            <span>Web Search</span>
           </button>
         </div>
 

@@ -263,10 +263,10 @@ export default function ChatInterface() {
         {/* Global Header - Always Visible */}
         <header className="border-b border-[#ECECEC] px-4 py-3 bg-white">
           <div className="flex items-center justify-between">
-            {/* Left: ChatGPT Branding + Model Info */}
+            {/* Left: UAEGPT Branding + Model Info */}
             <div className="flex items-center gap-3">
               <div>
-                <h1 className="text-lg font-semibold text-[#2F2F2F]">ChatGPT</h1>
+                <h1 className="text-lg font-semibold text-[#2F2F2F]">UAEGPT</h1>
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="text-xs text-[#8E8E8E]">
                     Using: {ollamaModels.find(m => m.id === selectedModel)?.name || selectedModel}

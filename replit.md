@@ -1,8 +1,8 @@
-# ChatGPT Clone - Professional AI Chat Application
+# UAEGPT - Professional AI Chat Application
 
 ## Project Overview
 
-This is a professional ChatGPT-inspired chat application with a pixel-perfect UI recreation and powerful AI capabilities using Ollama, FAISS vector database, and LangChain.
+This is a professional AI chat application inspired by ChatGPT's interface, featuring advanced RAG capabilities using Ollama, FAISS vector database, and LangChain. Built specifically for UAE with support for document analysis, web search, and multi-format file ingestion.
 
 ## Architecture
 

@@ -17,7 +17,7 @@ export default function ChatMessageNew({ role, content }: ChatMessageNewProps) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-sm font-semibold text-[#2F2F2F]">
-              {isUser ? "You" : "ChatGPT"}
+              {isUser ? "You" : "UAEGPT"}
             </span>
           </div>
           {isUser ? (

@@ -66,7 +66,7 @@ export default function Login() {
             <LogIn className="text-white" size={24} />
           </div>
           <h1 className="text-3xl font-semibold text-[#2F2F2F] mb-2">
-            Welcome to ChatGPT
+            Welcome to UAEGPT
           </h1>
           <p className="text-[#6B6B6B]">
             Log in to continue your AI-powered conversations

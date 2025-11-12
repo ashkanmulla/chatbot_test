@@ -49,14 +49,18 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 
 ## Setup Status
 
-### ✅ Completed
-- Frontend UI (100% ChatGPT design match)
-- Backend API structure
-- Ollama integration
-- FAISS vector store
-- RAG chain implementation
-- Streaming responses
-- Documentation
+### ✅ Completed (November 12, 2025)
+- **M0 (Platform Readiness)**: Database persistence, authentication, conversation management
+- **M1 (Core RAG - 100%)**: Document processing (PDF/DOCX/XLSX/HTML/TXT/ZIP), FAISS vector store, BM25 keyword search, hybrid search, RAG chat integration
+- **UI Redesign**: ChatGPT-style interface with Examples/Capabilities/Limitations
+- **RAG Data Persistence**: Chunks saved to database, survives server restarts
+- **Multi-Tenant Security**: User isolation via user_id filtering in search
+- **Critical Bug Fixes**:
+  * Type mismatch in add_documents() resolved
+  * Metadata preservation (user_id, document_id) in vector store
+  * Authentication header added to ChatInputNew upload
+  * Database schema compliance (fileType, fileSize, contentHash)
+  * Upload endpoint now uses new RAG pipeline with persistence
 
 ### 📋 Required to Run
 1. **Install Ollama**: https://ollama.ai
@@ -64,6 +68,12 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 3. **Install Python deps**: `pip install requests numpy faiss-cpu`
 4. **Start Ollama**: `ollama serve`
 5. **Run App**: `npm run dev`
+
+### 🔒 Security
+- **Multi-tenant isolation**: Each user's documents filtered by user_id
+- **Authentication**: Session-based auth with X-Session-Id header
+- **Conversation ownership**: Verified before access
+- **Document privacy**: RAG search filters by user_id metadata
 
 ## File Structure
 

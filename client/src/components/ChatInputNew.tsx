@@ -62,12 +62,14 @@ export default function ChatInputNew({
 
     try {
       const text = await file.text();
+      const sessionId = sessionStorage.getItem("sessionId");
       
-      // Upload to backend
+      // Upload to backend with authentication
       const response = await fetch("/api/documents/upload", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-Session-Id": sessionId || "",
         },
         body: JSON.stringify({
           documents: [text],

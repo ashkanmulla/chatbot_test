@@ -237,30 +237,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
   });
 
-  // Upload documents for RAG (protected)
+  // Upload text documents for RAG (protected) - used by ChatInputNew
   app.post("/api/documents/upload", authMiddleware, async (req, res) => {
     const { documents, filename } = req.body;
+    const userId = (req as any).userId;
 
     if (!documents || !Array.isArray(documents)) {
       return res.status(400).json({ error: "Documents array is required" });
     }
 
     try {
-      // Save documents and process them with Python
+      // Combine documents and calculate metadata
+      const combinedContent = documents.join("\n\n");
+      const contentBuffer = Buffer.from(combinedContent, 'utf-8');
+      const fileSize = contentBuffer.length;
+      const contentHash = crypto.createHash('sha256').update(contentBuffer).digest('hex');
+      
+      // Create document record in database with all required fields
+      const documentRecord = await storage.createDocument({
+        userId,
+        filename: filename || "uploaded_text.txt",
+        fileType: "txt",  // Use fileType not format
+        fileSize,
+        contentHash,
+        status: "processing",
+      });
+
+      // Prepare document for Python processing
+      const fileDocument = {
+        id: documentRecord.id,
+        content: combinedContent,
+        filename: documentRecord.filename,
+        format: "txt",
+      };
+
+      // Process with new RAG pipeline (includes persistence + multi-tenancy)
       const pythonProcess = spawn("python3", [
-        path.join(__dirname, "ai", "vector_store.py"),
-        "add",
-        JSON.stringify(documents),
+        path.join(__dirname, "ai", "process_upload.py"),
+        JSON.stringify([fileDocument]),  // Wrap in array for consistency
+        userId.toString(),
       ]);
 
-      pythonProcess.on("close", (code) => {
+      let stdout = "";
+      let stderr = "";
+
+      pythonProcess.stdout.on("data", (data) => {
+        stdout += data.toString();
+      });
+
+      pythonProcess.stderr.on("data", (data) => {
+        stderr += data.toString();
+        console.error("Python stderr:", data.toString());
+      });
+
+      pythonProcess.on("close", async (code) => {
         if (code === 0) {
-          res.json({ success: true, count: documents.length });
+          try {
+            // Parse chunks from Python output
+            const result = JSON.parse(stdout);
+            
+            // Save chunks to database
+            if (result.chunks && result.chunks[documentRecord.id]) {
+              await storage.createDocumentChunks(result.chunks[documentRecord.id]);
+            }
+            
+            // Update document status to completed
+            await storage.updateDocumentStatus(documentRecord.id, "completed");
+            
+            res.json({ 
+              success: true, 
+              documentId: documentRecord.id,
+              filename: documentRecord.filename,
+              count: documents.length 
+            });
+          } catch (error) {
+            console.error("Failed to save chunks:", error);
+            await storage.updateDocumentStatus(documentRecord.id, "failed");
+            res.status(500).json({ error: "Failed to save document chunks" });
+          }
         } else {
+          console.error("Python processing failed:", stderr);
+          await storage.updateDocumentStatus(documentRecord.id, "failed");
           res.status(500).json({ error: "Failed to process documents" });
         }
       });
     } catch (error) {
+      console.error("Upload error:", error);
       res.status(500).json({ error: "Failed to process documents" });
     }
   });

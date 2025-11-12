@@ -9,19 +9,19 @@ export default function ThinkingIndicator({ reasoningSteps = [] }: ThinkingIndic
         <div className="flex gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm font-semibold text-[#2F2F2F]">UAEGPT</span>
+              <span className="text-sm font-semibold text-foreground">PureCSGPT</span>
             </div>
             <div className="flex gap-1 items-center">
               <div
-                className="w-2 h-2 bg-[#6B6B6B] rounded-full animate-bounce"
+                className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"
                 style={{ animationDelay: "0ms", animationDuration: "1.4s" }}
               />
               <div
-                className="w-2 h-2 bg-[#6B6B6B] rounded-full animate-bounce"
+                className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"
                 style={{ animationDelay: "200ms", animationDuration: "1.4s" }}
               />
               <div
-                className="w-2 h-2 bg-[#6B6B6B] rounded-full animate-bounce"
+                className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"
                 style={{ animationDelay: "400ms", animationDuration: "1.4s" }}
               />
             </div>

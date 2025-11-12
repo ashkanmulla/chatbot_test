@@ -8,6 +8,7 @@ import LoadingIndicatorNew from "./LoadingIndicatorNew";
 import ThinkingIndicator from "./ThinkingIndicator";
 import EmptyState from "./EmptyState";
 import ModelSelector, { ollamaModels } from "./ModelSelector";
+import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { logout, getUsername } from "@/lib/auth";
 
@@ -292,7 +293,7 @@ export default function ChatInterface() {
   };
 
   return (
-    <div className="flex h-screen bg-white overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden">
       <Sidebar
         conversations={conversations}
         activeConversationId={activeConversationId}
@@ -305,14 +306,14 @@ export default function ChatInterface() {
 
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Global Header - Always Visible */}
-        <header className="border-b border-[#ECECEC] px-4 py-3 bg-white">
+        <header className="border-b border-border px-4 py-3 bg-background">
           <div className="flex items-center justify-between">
-            {/* Left: UAEGPT Branding + Model Info */}
+            {/* Left: PureCSGPT Branding + Model Info */}
             <div className="flex items-center gap-3">
               <div>
-                <h1 className="text-lg font-semibold text-[#2F2F2F]">UAEGPT</h1>
+                <h1 className="text-lg font-semibold text-foreground">PureCSGPT</h1>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-xs text-[#8E8E8E]">
+                  <span className="text-xs text-muted-foreground">
                     Using: {ollamaModels.find(m => m.id === selectedModel)?.name || selectedModel}
                   </span>
                   <ModelSelector selectedModel={selectedModel} onModelChange={setSelectedModel} />
@@ -323,26 +324,26 @@ export default function ChatInterface() {
             {/* Middle: Status Indicators */}
             <div className="flex items-center gap-2">
               {isThinking && reasoningSteps.length > 0 && (
-                <div className="flex items-center gap-1 px-2 py-1 bg-[#F7F7F8] rounded text-xs text-[#10A37F]">
-                  <div className="w-2 h-2 bg-[#10A37F] rounded-full animate-pulse"></div>
+                <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded text-xs text-primary">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
                   <span>Reasoning active</span>
                 </div>
               )}
               {reasoningSteps.some(step => step.includes("Searching web")) && (
-                <div className="flex items-center gap-1 px-2 py-1 bg-[#F7F7F8] rounded text-xs text-[#10A37F]">
+                <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded text-xs text-primary">
                   <span>🔍 Web search enabled</span>
                 </div>
               )}
             </div>
 
             {/* Right: Account Controls */}
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-[#6B6B6B]">{getUsername()}</span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">{getUsername()}</span>
+              <ThemeToggle />
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
-                className="text-[#6B6B6B] hover:text-[#2F2F2F]"
                 data-testid="button-logout"
               >
                 <LogOut size={16} />

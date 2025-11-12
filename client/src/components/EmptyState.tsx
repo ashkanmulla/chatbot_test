@@ -22,21 +22,21 @@ export default function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center h-full px-4 py-8">
       <div className="max-w-4xl w-full">
-        <h1 className="text-4xl font-semibold text-center text-[#2F2F2F] mb-12">
+        <h1 className="text-4xl font-semibold text-center text-foreground mb-12">
           PureCSGPT
         </h1>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="w-8 h-8 flex items-center justify-center">
-              <Sun className="w-6 h-6 text-[#2F2F2F]" />
+              <Sun className="w-6 h-6 text-foreground" />
             </div>
-            <h2 className="text-lg font-medium text-[#2F2F2F]">Examples</h2>
+            <h2 className="text-lg font-medium text-foreground">Examples</h2>
             <div className="space-y-3 w-full">
               {examples.map((example, i) => (
                 <div
                   key={i}
-                  className="bg-[#F7F7F8] hover:bg-[#ECECEC] rounded-lg p-3 text-sm text-[#2F2F2F] cursor-pointer transition-colors"
+                  className="bg-muted hover-elevate active-elevate-2 rounded-lg p-3 text-sm text-foreground cursor-pointer transition-colors"
                   data-testid={`example-${i}`}
                 >
                   "{example}"
@@ -47,14 +47,14 @@ export default function EmptyState() {
 
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="w-8 h-8 flex items-center justify-center">
-              <Zap className="w-6 h-6 text-[#2F2F2F]" />
+              <Zap className="w-6 h-6 text-foreground" />
             </div>
-            <h2 className="text-lg font-medium text-[#2F2F2F]">Capabilities</h2>
+            <h2 className="text-lg font-medium text-foreground">Capabilities</h2>
             <div className="space-y-3 w-full">
               {capabilities.map((capability, i) => (
                 <div
                   key={i}
-                  className="bg-[#F7F7F8] rounded-lg p-3 text-sm text-[#2F2F2F]"
+                  className="bg-muted rounded-lg p-3 text-sm text-foreground"
                   data-testid={`capability-${i}`}
                 >
                   {capability}
@@ -65,14 +65,14 @@ export default function EmptyState() {
 
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="w-8 h-8 flex items-center justify-center">
-              <AlertTriangle className="w-6 h-6 text-[#2F2F2F]" />
+              <AlertTriangle className="w-6 h-6 text-foreground" />
             </div>
-            <h2 className="text-lg font-medium text-[#2F2F2F]">Limitations</h2>
+            <h2 className="text-lg font-medium text-foreground">Limitations</h2>
             <div className="space-y-3 w-full">
               {limitations.map((limitation, i) => (
                 <div
                   key={i}
-                  className="bg-[#F7F7F8] rounded-lg p-3 text-sm text-[#2F2F2F]"
+                  className="bg-muted rounded-lg p-3 text-sm text-foreground"
                   data-testid={`limitation-${i}`}
                 >
                   {limitation}

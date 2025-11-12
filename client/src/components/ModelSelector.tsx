@@ -88,14 +88,14 @@ export default function ModelSelector({ selectedModel: externalSelectedModel, on
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="text-xs text-[#10A37F] hover:underline"
+          className="text-xs text-primary hover:underline"
           data-testid="button-model-select"
         >
           Change model
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-72">
-        <DropdownMenuLabel className="text-xs text-[#8E8E8E]">
+        <DropdownMenuLabel className="text-xs text-muted-foreground">
           Select Ollama Model ({currentModel?.name || "None"})
         </DropdownMenuLabel>
         {ollamaModels.map((model) => (
@@ -107,18 +107,18 @@ export default function ModelSelector({ selectedModel: externalSelectedModel, on
           >
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <span className="font-medium text-[#2F2F2F]">{model.name}</span>
-                <span className="text-xs text-[#8E8E8E]">({model.size})</span>
+                <span className="font-medium text-foreground">{model.name}</span>
+                <span className="text-xs text-muted-foreground">({model.size})</span>
                 {selectedModel === model.id && (
-                  <Check size={16} className="text-[#10A37F]" />
+                  <Check size={16} className="text-primary" />
                 )}
               </div>
-              <p className="text-xs text-[#8E8E8E] mt-0.5">{model.description}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{model.description}</p>
             </div>
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="cursor-pointer text-xs text-[#8E8E8E]">
+        <DropdownMenuItem className="cursor-pointer text-xs text-muted-foreground">
           <span>Make sure to run: ollama pull {selectedModel}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

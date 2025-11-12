@@ -59,16 +59,16 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="w-full max-w-md px-8">
         <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-[#10A37F] rounded-full mx-auto mb-4 flex items-center justify-center">
-            <LogIn className="text-white" size={24} />
+          <div className="w-12 h-12 bg-primary rounded-full mx-auto mb-4 flex items-center justify-center">
+            <LogIn className="text-primary-foreground" size={24} />
           </div>
-          <h1 className="text-3xl font-semibold text-[#2F2F2F] mb-2">
+          <h1 className="text-3xl font-semibold text-foreground mb-2">
             Welcome to PureCSGPT
           </h1>
-          <p className="text-[#6B6B6B]">
+          <p className="text-muted-foreground">
             Log in to continue your AI-powered conversations
           </p>
         </div>
@@ -77,7 +77,7 @@ export default function Login() {
           <div>
             <label
               htmlFor="username"
-              className="block text-sm font-medium text-[#2F2F2F] mb-2"
+              className="block text-sm font-medium text-foreground mb-2"
             >
               Username
             </label>
@@ -97,7 +97,7 @@ export default function Login() {
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-[#2F2F2F] mb-2"
+              className="block text-sm font-medium text-foreground mb-2"
             >
               Password
             </label>
@@ -116,7 +116,8 @@ export default function Login() {
 
           <Button
             type="submit"
-            className="w-full bg-[#10A37F] hover:bg-[#0D8A6A] text-white"
+            variant="default"
+            className="w-full"
             disabled={isLoading}
             data-testid="button-login"
           >
@@ -124,7 +125,7 @@ export default function Login() {
           </Button>
         </form>
 
-        <div className="mt-6 text-center text-sm text-[#8E8E8E]">
+        <div className="mt-6 text-center text-sm text-muted-foreground">
           <p>Demo credentials: askan / askan</p>
         </div>
       </div>

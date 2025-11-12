@@ -109,7 +109,7 @@ export default function ChatInputNew({
   };
 
   return (
-    <div className="w-full bg-white pb-6">
+    <div className="w-full bg-background pb-6">
       <div className="max-w-3xl mx-auto px-4">
         <form onSubmit={handleSubmit} className="relative">
           <input
@@ -120,14 +120,14 @@ export default function ChatInputNew({
             onChange={handleFileUpload}
             data-testid="file-input"
           />
-          <div className="relative flex items-center gap-2 bg-white rounded-full border border-[#D1D1D1] shadow-sm px-4 py-2.5 focus-within:border-[#10A37F] transition-colors">
+          <div className="relative flex items-center gap-2 bg-background rounded-full border border-border shadow-sm px-4 py-2.5 focus-within:border-primary transition-colors">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8 rounded-full text-[#6B6B6B] hover:bg-[#F5F5F5]"
+                  className="h-8 w-8 rounded-full"
                   data-testid="button-menu"
                 >
                   <Plus size={20} />
@@ -155,8 +155,8 @@ export default function ChatInputNew({
                   className="flex items-center gap-2 cursor-pointer"
                   data-testid="menu-websearch"
                 >
-                  <Globe size={16} className={useWebSearch ? "text-[#10A37F]" : ""} />
-                  <span className={useWebSearch ? "text-[#10A37F] font-medium" : ""}>
+                  <Globe size={16} className={useWebSearch ? "text-primary" : ""} />
+                  <span className={useWebSearch ? "text-primary font-medium" : ""}>
                     Web Search {useWebSearch ? "✓" : ""}
                   </span>
                 </DropdownMenuItem>
@@ -168,14 +168,14 @@ export default function ChatInputNew({
               onKeyDown={handleKeyDown}
               placeholder={useWebSearch ? "Search the web..." : placeholder}
               disabled={disabled}
-              className="flex-1 bg-transparent text-base outline-none placeholder:text-[#8E8E8E]"
+              className="flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
               data-testid="input-message"
             />
             <Button
               type="button"
               size="icon"
               variant="ghost"
-              className="h-8 w-8 rounded-full text-[#6B6B6B] hover:bg-[#F5F5F5]"
+              className="h-8 w-8 rounded-full"
               data-testid="button-mic"
             >
               <Mic size={20} />
@@ -184,14 +184,14 @@ export default function ChatInputNew({
               type="submit"
               size="icon"
               disabled={!input.trim() || disabled}
-              className="h-8 w-8 rounded-full bg-black hover:bg-black/90 text-white disabled:opacity-30 disabled:bg-[#D7D7D7]"
+              className="h-8 w-8 rounded-full bg-foreground hover:bg-foreground/90 text-background disabled:opacity-30"
               data-testid="button-send"
             >
               <Send size={18} />
             </Button>
           </div>
         </form>
-        <p className="text-xs text-center text-[#8E8E8E] mt-2">
+        <p className="text-xs text-center text-muted-foreground mt-2">
           PureCSGPT can make mistakes. Check important info.
         </p>
       </div>

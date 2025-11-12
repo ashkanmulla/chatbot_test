@@ -41,7 +41,7 @@ export default function Sidebar({
           variant="ghost"
           size="icon"
           onClick={onToggle}
-          className="absolute top-3 left-3 z-50 text-[#6B6B6B] hover:bg-[#F5F5F5]"
+          className="absolute top-3 left-3 z-50"
           data-testid="button-toggle-sidebar"
         >
           <PanelLeft size={20} />
@@ -51,80 +51,77 @@ export default function Sidebar({
       <div
         className={`${
           isOpen ? "w-64" : "w-0"
-        } bg-[#F9F9F9] border-r border-[#ECECEC] transition-all duration-300 flex flex-col overflow-hidden`}
+        } bg-sidebar border-r border-sidebar-border transition-all duration-300 flex flex-col overflow-hidden`}
         data-testid="sidebar"
       >
         <div className="p-2 space-y-1">
           <div className="flex items-center justify-between px-2 py-1">
             <div className="flex items-center gap-2">
               <img src={logoImage} alt="PureCSGPT" className="w-8 h-8 rounded-lg" />
-              <span className="text-lg font-semibold text-[#2F2F2F]">PureCSGPT</span>
+              <span className="text-lg font-semibold text-sidebar-foreground">PureCSGPT</span>
             </div>
             <Button
               variant="ghost"
               size="icon"
               onClick={onToggle}
-              className="text-[#6B6B6B] hover:bg-[#ECECEC]"
               data-testid="button-close-sidebar"
             >
               <PanelLeft size={20} />
             </Button>
           </div>
 
-          <button
+          <Button
+            variant="ghost"
             onClick={onNewChat}
-            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors"
+            className="w-full justify-start"
             data-testid="button-new-chat"
           >
-            <SquarePen size={18} />
+            <SquarePen size={18} className="mr-2" />
             <span>New chat</span>
-          </button>
+          </Button>
 
-          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
-            <Search size={18} />
+          <Button variant="ghost" className="w-full justify-start">
+            <Search size={18} className="mr-2" />
             <span>Search chats</span>
-          </button>
+          </Button>
         </div>
 
         <div className="px-4 py-2 mt-4">
-          <p className="text-xs font-medium text-[#8E8E8E] uppercase tracking-wide">Recent</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Recent</p>
         </div>
 
         <ScrollArea className="flex-1 px-2">
           <div className="space-y-1 pb-2">
             {filteredConversations.length === 0 ? (
-              <p className="text-xs text-[#8E8E8E] text-center py-4">
+              <p className="text-xs text-muted-foreground text-center py-4">
                 {searchQuery ? "No results" : "No conversations yet"}
               </p>
             ) : (
               filteredConversations.map((conv) => (
-                <button
+                <Button
                   key={conv.id}
+                  variant="ghost"
                   onClick={() => onSelectConversation(conv.id)}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors group ${
-                    activeConversationId === conv.id
-                      ? "bg-[#ECECEC]"
-                      : "hover:bg-[#ECECEC]"
+                  className={`w-full justify-start ${
+                    activeConversationId === conv.id ? "bg-sidebar-accent" : ""
                   }`}
                   data-testid={`conversation-${conv.id}`}
                 >
-                  <div className="flex items-center gap-2 text-[#2F2F2F]">
-                    <Folder size={16} className="flex-shrink-0" />
-                    <span className="flex-1 truncate">{conv.title}</span>
-                  </div>
-                </button>
+                  <Folder size={16} className="mr-2 flex-shrink-0" />
+                  <span className="flex-1 truncate text-left">{conv.title}</span>
+                </Button>
               ))
             )}
           </div>
         </ScrollArea>
 
-        <div className="p-2 border-t border-[#ECECEC]">
-          <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#2F2F2F] hover:bg-[#ECECEC] rounded-lg transition-colors">
-            <div className="w-6 h-6 rounded-full bg-[#10A37F] flex items-center justify-center text-white text-xs">
+        <div className="p-2 border-t border-sidebar-border">
+          <Button variant="ghost" className="w-full justify-start">
+            <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs mr-2">
               A
             </div>
             <span>Askan Mulla</span>
-          </button>
+          </Button>
         </div>
       </div>
     </>

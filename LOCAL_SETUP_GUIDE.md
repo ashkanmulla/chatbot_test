@@ -31,10 +31,10 @@ Before starting, ensure you have:
 ```bash
 # Clone the project
 git clone <your-repository-url>
-cd uaegpt
+cd purecsgpt
 
 # Or if you have the project already downloaded, navigate to it
-cd path/to/uaegpt
+cd path/to/purecsgpt
 ```
 
 ---
@@ -154,11 +154,11 @@ No setup needed! The app will use in-memory storage by default.
 psql postgres
 
 # Create database
-CREATE DATABASE uaegpt;
+CREATE DATABASE purecsgpt;
 
 # Create user (optional)
-CREATE USER uaegpt_user WITH PASSWORD 'your_password';
-GRANT ALL PRIVILEGES ON DATABASE uaegpt TO uaegpt_user;
+CREATE USER purecsgpt_user WITH PASSWORD 'your_password';
+GRANT ALL PRIVILEGES ON DATABASE purecsgpt TO purecsgpt_user;
 
 # Exit psql
 \q
@@ -167,7 +167,7 @@ GRANT ALL PRIVILEGES ON DATABASE uaegpt TO uaegpt_user;
 3. **Set Environment Variable:**
 ```bash
 # Create .env file in project root
-echo "DATABASE_URL=postgresql://uaegpt_user:your_password@localhost:5432/uaegpt" > .env
+echo "DATABASE_URL=postgresql://purecsgpt_user:your_password@localhost:5432/purecsgpt" > .env
 ```
 
 4. **Run Database Migrations:**
@@ -183,7 +183,7 @@ Create a `.env` file in the project root:
 
 ```bash
 # Database (optional)
-DATABASE_URL=postgresql://username:password@localhost:5432/uaegpt
+DATABASE_URL=postgresql://username:password@localhost:5432/purecsgpt
 
 # Session Secret
 SESSION_SECRET=your-secret-key-here-change-in-production
@@ -211,7 +211,7 @@ ollama serve
 
 **Important:** Keep this terminal running!
 
-### Start UAEGPT (in Terminal 2)
+### Start PureCSGPT (in Terminal 2)
 ```bash
 npm run dev
 ```
@@ -465,7 +465,7 @@ npm run db:push --force
 
 ## 🎉 You're Ready!
 
-Your UAEGPT installation is complete! You now have:
+Your PureCSGPT installation is complete! You now have:
 
 ✅ AI-powered chat running locally
 ✅ Document upload and RAG working

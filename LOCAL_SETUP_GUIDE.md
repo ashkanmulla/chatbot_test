@@ -1,6 +1,6 @@
-# 🚀 UAEGPT - Local Setup Guide
+# 🚀 PureCSGPT - Local Setup Guide
 
-Complete step-by-step instructions to run UAEGPT on your laptop.
+Complete step-by-step instructions to run PureCSGPT on your laptop.
 
 ---
 

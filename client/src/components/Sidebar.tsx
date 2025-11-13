@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PanelLeft, SquarePen, Search, Folder } from "lucide-react";
+import { PanelLeft, SquarePen, Search, Folder, ChevronDown, ChevronRight, Plus, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import logoImage from "@assets/download_1762935821162.jpg";
@@ -29,6 +29,14 @@ export default function Sidebar({
   onToggle,
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [projectsExpanded, setProjectsExpanded] = useState(true);
+  
+  // Default projects (can be loaded from backend later)
+  const projects = [
+    { id: "1", name: "purecs", icon: Folder },
+    { id: "2", name: "Homework", icon: GraduationCap },
+    { id: "3", name: "Knowledge Graph Learning", icon: GraduationCap },
+  ];
 
   const filteredConversations = conversations.filter((conv) =>
     conv.title.toLowerCase().includes(searchQuery.toLowerCase())
@@ -86,7 +94,52 @@ export default function Sidebar({
           </Button>
         </div>
 
-        <div className="px-4 py-2 mt-4">
+        {/* Projects Section */}
+        <div className="px-2 py-2 mt-2 border-t border-sidebar-border">
+          <Button
+            variant="ghost"
+            onClick={() => setProjectsExpanded(!projectsExpanded)}
+            className="w-full justify-start text-xs font-medium text-muted-foreground hover:text-foreground"
+            data-testid="button-toggle-projects"
+          >
+            {projectsExpanded ? (
+              <ChevronDown size={14} className="mr-1" />
+            ) : (
+              <ChevronRight size={14} className="mr-1" />
+            )}
+            <span>Projects</span>
+          </Button>
+          
+          {projectsExpanded && (
+            <div className="mt-1 space-y-1">
+              <Button
+                variant="ghost"
+                className="w-full justify-start text-sm pl-6"
+                data-testid="button-new-project"
+              >
+                <Plus size={16} className="mr-2" />
+                <span>New project</span>
+              </Button>
+              
+              {projects.map((project) => {
+                const ProjectIcon = project.icon;
+                return (
+                  <Button
+                    key={project.id}
+                    variant="ghost"
+                    className="w-full justify-start text-sm pl-6"
+                    data-testid={`project-${project.id}`}
+                  >
+                    <ProjectIcon size={16} className="mr-2" />
+                    <span className="truncate">{project.name}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="px-4 py-2 mt-2">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Recent</p>
         </div>
 

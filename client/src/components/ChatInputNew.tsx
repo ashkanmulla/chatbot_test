@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Plus, Mic, Upload, Globe, Send } from "lucide-react";
+import { Plus, Mic, Upload, Globe, Send, Search, Image, Bot, Share2, MoreHorizontal, GraduationCap, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -7,6 +7,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 
 export interface ChatInputNewProps {
@@ -133,33 +137,86 @@ export default function ChatInputNew({
                   <Plus size={20} />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
+              <DropdownMenuContent align="start" className="w-56">
                 <DropdownMenuItem
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2 cursor-pointer"
+                  className="flex items-center gap-3 cursor-pointer py-2.5"
                   data-testid="menu-upload"
                 >
-                  <Upload size={16} />
-                  <span>Upload Document</span>
+                  <Upload size={18} />
+                  <span>Add photos & files</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => {
-                    setUseWebSearch(!useWebSearch);
-                    toast({
-                      title: useWebSearch ? "Web Search Disabled" : "Web Search Enabled",
-                      description: useWebSearch 
-                        ? "Next message will use local knowledge only" 
-                        : "Next message will search the web for current information",
-                    });
-                  }}
-                  className="flex items-center gap-2 cursor-pointer"
-                  data-testid="menu-websearch"
+                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  data-testid="menu-deep-research"
                 >
-                  <Globe size={16} className={useWebSearch ? "text-primary" : ""} />
-                  <span className={useWebSearch ? "text-primary font-medium" : ""}>
-                    Web Search {useWebSearch ? "✓" : ""}
-                  </span>
+                  <Search size={18} />
+                  <span>Deep research</span>
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  data-testid="menu-create-image"
+                >
+                  <Image size={18} />
+                  <span>Create image</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  data-testid="menu-agent-mode"
+                >
+                  <Bot size={18} />
+                  <span>Agent mode</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  data-testid="menu-add-sources"
+                >
+                  <Share2 size={18} />
+                  <span>Add sources</span>
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="flex items-center gap-3 cursor-pointer py-2.5">
+                    <MoreHorizontal size={18} />
+                    <span>More</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-48">
+                    <DropdownMenuItem
+                      className="flex items-center gap-3 cursor-pointer py-2"
+                      data-testid="menu-study-learn"
+                    >
+                      <GraduationCap size={16} />
+                      <span>Study and learn</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setUseWebSearch(!useWebSearch);
+                        toast({
+                          title: useWebSearch ? "Web Search Disabled" : "Web Search Enabled",
+                          description: useWebSearch 
+                            ? "Next message will use local knowledge only" 
+                            : "Next message will search the web for current information",
+                        });
+                      }}
+                      className="flex items-center gap-3 cursor-pointer py-2"
+                      data-testid="menu-websearch"
+                    >
+                      <Globe size={16} className={useWebSearch ? "text-primary" : ""} />
+                      <span className={useWebSearch ? "text-primary font-medium" : ""}>
+                        Web search {useWebSearch ? "✓" : ""}
+                      </span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="flex items-center gap-3 cursor-pointer py-2"
+                      data-testid="menu-canvas"
+                    >
+                      <Palette size={16} />
+                      <span>Canvas</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
               </DropdownMenuContent>
             </DropdownMenu>
             <input

@@ -1,13 +1,13 @@
 import type { Express} from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage, initializeStorage } from "./storage";
 import { spawn } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
 import multer from "multer";
 import { readFileSync, writeFileSync } from "fs";
 import crypto from "crypto";
-import { authMiddleware, login, logout } from "./auth";
+import { authMiddleware, login, logout, initAuth } from "./auth";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +15,12 @@ const __dirname = path.dirname(__filename);
 const upload = multer({ dest: "database/temp/" });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize storage first
+  await initializeStorage();
+  
+  // Initialize authentication (create demo user if needed)
+  await initAuth();
+  
   // Login endpoint
   app.post("/api/auth/login", async (req, res) => {
     const { username, password } = req.body;

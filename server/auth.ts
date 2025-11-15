@@ -22,17 +22,25 @@ async function ensureDemoUser() {
   }
 }
 
-// Initialize demo user on startup
-ensureDemoUser();
+// Track if cleanup interval has been started
+let cleanupIntervalStarted = false;
 
-// Cleanup expired sessions periodically (every hour)
-setInterval(async () => {
-  try {
-    await storage.cleanupExpiredSessions();
-  } catch (error) {
-    console.error("Failed to cleanup sessions:", error);
+// Export initialization function to be called after storage is ready
+export async function initAuth() {
+  await ensureDemoUser();
+  
+  // Start session cleanup interval (only once)
+  if (!cleanupIntervalStarted) {
+    cleanupIntervalStarted = true;
+    setInterval(async () => {
+      try {
+        await storage.cleanupExpiredSessions();
+      } catch (error) {
+        console.error("Failed to cleanup sessions:", error);
+      }
+    }, 60 * 60 * 1000);
   }
-}, 60 * 60 * 1000);
+}
 
 export async function login(username: string, password: string): Promise<{ sessionId: string; userId: string } | null> {
   try {

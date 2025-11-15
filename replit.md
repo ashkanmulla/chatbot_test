@@ -59,29 +59,42 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 
 ## Setup Status
 
-### ✅ Completed (November 12, 2025)
+### ✅ Completed (November 15, 2025)
 - **M0 (Platform Readiness)**: Database persistence, authentication, conversation management
 - **M1 (Core RAG - 100%)**: Document processing (PDF/DOCX/XLSX/HTML/TXT/ZIP), FAISS vector store, BM25 keyword search, hybrid search, RAG chat integration
 - **UI Redesign**: ChatGPT-style interface with Examples/Capabilities/Limitations
 - **RAG Data Persistence**: Chunks saved to database, survives server restarts
 - **Multi-Tenant Security**: User isolation via user_id filtering in search
-- **UX Enhancements (Latest)**:
+- **UX Enhancements**:
   * **Dropdown menu** under "+" button with Upload Document and Web Search
   * **Web search toggle** with visual indicator (green checkmark when active)
   * **Thinking indicators** visible in chat ("Thinking...", "Searching the web...")
   * **Send icon** changed to arrow (ChatGPT-style)
   * **Mic icon** positioned on right side of input
   * Web search flag propagated through entire backend pipeline
+- **Dual Storage Implementation (NEW - November 15, 2025)**:
+  * ✅ **Optional PostgreSQL**: App runs with OR without DATABASE_URL
+  * ✅ **Automatic fallback**: DatabaseStorage if DB available, MemStorage otherwise
+  * ✅ **MemStorage complete**: Full schema compliance, all CRUD operations
+  * ✅ **Session preservation**: Login works in both storage modes
+  * ✅ **Metadata normalization**: Python RAG compatibility ({} not null)
+  * ✅ **Async initialization**: Proper storage → auth → routes sequence
+  * ✅ **Demo user**: askan/askan auto-created in both modes
+  * ✅ **Clear warnings**: Console messages indicate storage mode and data persistence
 - **Local Setup Documentation**:
-  * Created `LOCAL_SETUP_GUIDE.md` with comprehensive laptop setup instructions
-  * Covers Ollama installation, Python dependencies, database setup
-  * Includes troubleshooting and performance optimization tips
+  * `QUICK_START_LOCAL.md`: 3-step beginner guide (NO database required!)
+  * `LOCAL_SETUP_GUIDE.md`: Comprehensive laptop setup with troubleshooting
+  * `.env` file: Minimal config (SESSION_SECRET only for in-memory mode)
 - **Critical Bug Fixes**:
+  * Database made optional - no PostgreSQL required for local development
+  * MemStorage session ID preservation (login flow fixed)
+  * All metadata fields normalized to {} for Python compatibility
+  * Async storage initialization prevents timing issues
+  * Auth initialization delayed until storage is ready
   * Type mismatch in add_documents() resolved
   * Metadata preservation (user_id, document_id) in vector store
   * Authentication header added to ChatInputNew upload
   * Database schema compliance (fileType, fileSize, contentHash)
-  * Upload endpoint now uses new RAG pipeline with persistence
 
 ### 📋 Required to Run
 1. **Install Ollama**: https://ollama.ai

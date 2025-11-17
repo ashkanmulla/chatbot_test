@@ -30,7 +30,7 @@ export default function ThinkingIndicator({ reasoningSteps = [] }: ThinkingIndic
         <div className="flex gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm font-semibold text-foreground">PureCSGPT</span>
+              <span className="text-sm font-semibold text-foreground">CEO Chatbot</span>
             </div>
             <div className="flex gap-2 items-center">
               <div className="flex gap-1">

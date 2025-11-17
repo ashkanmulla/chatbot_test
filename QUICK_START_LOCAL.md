@@ -1,6 +1,6 @@
-# 🚀 Quick Start Guide - Run PureCSGPT Locally (No Database)
+# 🚀 Quick Start Guide - Run CEO Chatbot Locally (No Database)
 
-This guide helps you run PureCSGPT on your local machine **without PostgreSQL**. Perfect for testing and development!
+This guide helps you run CEO Chatbot on your local machine **without PostgreSQL**. Perfect for testing and development!
 
 ---
 
@@ -93,7 +93,7 @@ ollama pull phi3
 
 ---
 
-## 🚀 Step 5: Start PureCSGPT
+## 🚀 Step 5: Start CEO Chatbot
 
 Back in your **main terminal** (with virtual environment activated):
 
@@ -130,7 +130,7 @@ http://localhost:5000
 
 ## ✅ Success!
 
-You should now see the PureCSGPT chat interface. Start chatting! 🎉
+You should now see the CEO Chatbot chat interface. Start chatting! 🎉
 
 ---
 
@@ -169,13 +169,13 @@ Then access at `http://localhost:3000`
 
 ## 🔄 Daily Workflow
 
-Every time you want to run PureCSGPT:
+Every time you want to run CEO Chatbot:
 
 ```bash
 # Terminal 1: Start Ollama (if not running)
 ollama serve
 
-# Terminal 2: Start PureCSGPT
+# Terminal 2: Start CEO Chatbot
 cd /path/to/ChatReplicate
 source .venv/bin/activate
 npm run dev

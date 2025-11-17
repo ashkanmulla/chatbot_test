@@ -1,6 +1,6 @@
-# 🚀 PureCSGPT - Local Setup Guide
+# 🚀 CEO Chatbot - Local Setup Guide
 
-Complete step-by-step instructions to run PureCSGPT on your laptop.
+Complete step-by-step instructions to run CEO Chatbot on your laptop.
 
 ---
 
@@ -211,7 +211,7 @@ ollama serve
 
 **Important:** Keep this terminal running!
 
-### Start PureCSGPT (in Terminal 2)
+### Start CEO Chatbot (in Terminal 2)
 ```bash
 npm run dev
 ```
@@ -465,7 +465,7 @@ npm run db:push --force
 
 ## 🎉 You're Ready!
 
-Your PureCSGPT installation is complete! You now have:
+Your CEO Chatbot installation is complete! You now have:
 
 ✅ AI-powered chat running locally
 ✅ Document upload and RAG working

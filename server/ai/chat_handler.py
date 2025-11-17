@@ -179,7 +179,7 @@ def main():
     prompt_parts = []
     
     # Add system instructions for chart generation
-    prompt_parts.append("You are PureCSGPT, an AI assistant with visualization capabilities.")
+    prompt_parts.append("You are CEO Chatbot, an AI assistant with visualization capabilities.")
     prompt_parts.append("\n📊 CHART GENERATION:")
     prompt_parts.append("When data is numerical or comparative, create interactive charts using JSON format:")
     prompt_parts.append('```json\n{"type": "bar", "title": "Title", "data": [{"name": "A", "value": 10}], "xKey": "name", "yKey": "value"}\n```')

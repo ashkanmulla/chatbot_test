@@ -249,7 +249,7 @@ export default function ChatInputNew({
           </div>
         </form>
         <p className="text-xs text-center text-muted-foreground mt-2">
-          PureCSGPT can make mistakes. Check important info.
+          CEO Chatbot can make mistakes. Check important info.
         </p>
       </div>
     </div>

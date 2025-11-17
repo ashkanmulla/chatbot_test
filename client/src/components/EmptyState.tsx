@@ -52,11 +52,11 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
 
   return (
     <div className="flex flex-col items-center justify-center h-full px-4 py-8">
-      <div className="max-w-4xl w-full">
-        <h1 className="text-4xl font-semibold text-center text-foreground mb-4">
-          PureCSGPT
+      <div className="max-w-3xl w-full">
+        <h1 className="text-5xl font-bold text-center text-foreground mb-3">
+          CEO Chatbot
         </h1>
-        <p className="text-center text-muted-foreground mb-12">
+        <p className="text-center text-muted-foreground text-lg mb-16">
           AI-powered chat with RAG, web search, and document analysis
         </p>
 
@@ -79,17 +79,17 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
             {isLoading ? (
               <div className="text-center text-muted-foreground">Loading questions...</div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
                 {questionsToDisplay.map((question, i) => (
                   <div
                     key={i}
                     onClick={() => handleQuestionClick(question)}
-                    className="bg-muted hover-elevate active-elevate-2 rounded-lg p-4 text-sm text-foreground cursor-pointer transition-all border border-border"
+                    className="bg-card hover-elevate active-elevate-2 rounded-xl p-5 text-sm text-foreground cursor-pointer transition-all border border-border shadow-sm"
                     data-testid={`question-${i}`}
                   >
-                    <div className="flex items-start gap-2">
-                      <MessageSquare className="w-4 h-4 mt-0.5 text-muted-foreground flex-shrink-0" />
-                      <span className="flex-1">{question}</span>
+                    <div className="flex items-start gap-3">
+                      <MessageSquare className="w-5 h-5 mt-0.5 text-primary flex-shrink-0" />
+                      <span className="flex-1 leading-relaxed">{question}</span>
                     </div>
                   </div>
                 ))}
@@ -97,25 +97,10 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
             )}
 
             {topQuestions && topQuestions.length > 0 && (
-              <p className="text-xs text-muted-foreground text-center mt-4">
-                Based on the last 30 days of usage
+              <p className="text-sm text-muted-foreground text-center mt-6">
+                Based on the last 30 days
               </p>
             )}
-          </div>
-
-          <div className="max-w-2xl w-full mt-8 pt-8 border-t border-border">
-            <h3 className="text-sm font-medium text-foreground text-center mb-3">Capabilities</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-muted-foreground">
-              <div className="text-center">
-                Generate interactive charts and graphs
-              </div>
-              <div className="text-center">
-                Upload and analyze documents (PDF, DOCX, XLSX)
-              </div>
-              <div className="text-center">
-                Search the web for current information
-              </div>
-            </div>
           </div>
         </div>
       </div>

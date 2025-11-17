@@ -1,8 +1,8 @@
-# UAEGPT - Professional AI Chat Application
+# CEO Chatbot - Professional AI Chat Application
 
 ## Project Overview
 
-This is a professional AI chat application inspired by ChatGPT's interface, featuring advanced RAG capabilities using Ollama, FAISS vector database, and LangChain. Built specifically for UAE with support for document analysis, web search, and multi-format file ingestion.
+This is a professional AI chat application inspired by ChatGPT's interface, featuring advanced RAG capabilities using Ollama, FAISS vector database, and LangChain. CEO Chatbot provides intelligent business insights with support for document analysis, web search, and multi-format file ingestion.
 
 ## Architecture
 

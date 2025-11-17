@@ -66,7 +66,7 @@ export default function Login() {
             <LogIn className="text-primary-foreground" size={24} />
           </div>
           <h1 className="text-3xl font-semibold text-foreground mb-2">
-            Welcome to PureCSGPT
+            Welcome to CEO Chatbot
           </h1>
           <p className="text-muted-foreground">
             Log in to continue your AI-powered conversations

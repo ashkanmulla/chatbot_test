@@ -1,0 +1,61 @@
+You are an expert backend engineer and LLM integrations specialist.
+
+I have shared a ZIP file that contains the complete backend code for an existing project. Please carefully study that codebase and then do the following, without breaking the frontend in any way:
+
+Backend logic replication (from ZIP):
+
+Keep the frontend exactly the same (strictly no UI/UX or frontend behavior changes).
+
+Rebuild / refactor / modify the backend so that the business logic, API structure, and overall behavior remain the same as in the shared ZIP.
+
+Do not remove or skip any important logic that exists in the current backend.
+
+Replace Gemini with Ollama:
+
+Currently the backend is using Gemini as the LLM provider.
+
+I want to fully switch to Ollama instead (running locally).
+
+Update all LLM-related code, clients, and configurations to use Ollama models.
+
+Make sure:
+
+Accuracy is as good as or better than the current Gemini-based version.
+
+Latency is optimized and does not become worse than the current implementation.
+
+Expose any model name / host / port as environment variables so they are easy to change later.
+
+Data & staging schema for Excel files:
+
+I will share some sample data now, and there will be 100+ Excel files in the future with similar structure/purpose.
+
+Based on this, design a proper staging schema (tables/columns/relationships) to ingest and manage all these Excel files in a scalable way.
+
+The schema should support:
+
+Loading multiple Excel files over time
+
+Tracking file/source metadata (file name, upload time, etc.)
+
+Handling future growth (more sheets, more columns if needed)
+
+Clearly explain the suggested staging schema and how the backend will read from it for processing and LLM use.
+
+Non-functional requirements:
+
+The solution must be robust, production-friendly, and scalable.
+
+Avoid unnecessary complexity, but don’t oversimplify the logic from the original backend.
+
+Ensure clean separation of concerns (frontend unchanged, backend well-structured).
+
+Finally, summarize:
+
+What changes you made in the backend
+
+How Ollama is integrated (which models, how to configure)
+
+How to ingest new Excel files into the staging schema and use them in the system.
+
+If anything is unclear from the existing code, make reasonable assumptions and continue, but do not change the frontend behavior.

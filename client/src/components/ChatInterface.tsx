@@ -337,8 +337,10 @@ export default function ChatInterface() {
             </div>
 
             {/* Right: Account Controls */}
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">{getUsername()}</span>
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-foreground" data-testid="text-header-username">
+                Welcome {getUsername()}
+              </span>
               <ThemeToggle />
               <Button
                 variant="ghost"

@@ -126,7 +126,7 @@ export default function Login() {
         </form>
 
         <div className="mt-6 text-center text-sm text-muted-foreground">
-          <p>Demo credentials: askan / askan</p>
+          <p>Demo credentials: Shaista / shaista</p>
         </div>
       </div>
     </div>

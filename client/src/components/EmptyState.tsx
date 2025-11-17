@@ -53,12 +53,17 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center h-full px-4 py-8">
       <div className="max-w-3xl w-full">
-        <h1 className="text-5xl font-bold text-center text-foreground mb-3">
-          CEO Chatbot
-        </h1>
-        <p className="text-center text-muted-foreground text-lg mb-16">
-          AI-powered chat with RAG, web search, and document analysis
-        </p>
+        <div className="text-center mb-16">
+          <h1 
+            className="text-4xl font-bold mb-4 bg-gradient-to-r from-primary via-primary/90 to-primary/80 dark:from-primary dark:via-primary/90 dark:to-primary/70 bg-clip-text text-transparent"
+            data-testid="text-greeting"
+          >
+            Good to see you, CEO.
+          </h1>
+          <p className="text-2xl font-semibold text-foreground" data-testid="text-business-pulse">
+            Here's your business pulse for today.
+          </p>
+        </div>
 
         <div className="flex flex-col items-center space-y-6">
           <div className="w-full">
@@ -71,7 +76,7 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
               ) : (
                 <>
                   <MessageSquare className="w-5 h-5 text-primary" />
-                  <h2 className="text-lg font-medium text-foreground">Get Started</h2>
+                  <h2 className="text-lg font-medium text-foreground">Suggested Questions</h2>
                 </>
               )}
             </div>

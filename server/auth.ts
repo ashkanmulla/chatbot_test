@@ -6,16 +6,16 @@ import crypto from "crypto";
 // Ensure demo user exists
 async function ensureDemoUser() {
   try {
-    const existingUser = await storage.getUserByUsername("Shaista");
+    const existingUser = await storage.getUserByUsername("askan");
     if (!existingUser) {
-      const hashedPassword = await bcrypt.hash("shaista", 10);
+      const hashedPassword = await bcrypt.hash("askan", 10);
       await storage.createUser({
-        username: "Shaista",
+        username: "askan",
         password: hashedPassword,
-        email: "shaista@ceochatbot.local",
+        email: "askan@ceochatbot.local",
         role: "admin",
       });
-      console.log("✓ Demo user created: Shaista/shaista");
+      console.log("✓ Demo user created: askan/askan");
     }
   } catch (error) {
     console.error("Failed to create demo user:", error);

@@ -339,7 +339,7 @@ export default function ChatInterface() {
             {/* Right: Account Controls */}
             <div className="flex items-center gap-3">
               <span className="text-sm font-medium text-foreground" data-testid="text-header-username">
-                Welcome {getUsername()}
+                Welcome Shaista
               </span>
               <ThemeToggle />
               <Button

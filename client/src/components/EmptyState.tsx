@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MessageSquare, Sparkles } from "lucide-react";
+import { MessageSquare, Sparkles, Lightbulb } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 interface TopQuestion {
@@ -75,7 +75,7 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
                 </>
               ) : (
                 <>
-                  <MessageSquare className="w-5 h-5 text-primary" />
+                  <Lightbulb className="w-5 h-5 text-primary" />
                   <h2 className="text-lg font-medium text-foreground">Suggested Questions</h2>
                 </>
               )}

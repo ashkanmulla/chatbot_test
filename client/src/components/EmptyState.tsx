@@ -51,16 +51,16 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-full px-4 py-8">
+    <div className="flex flex-col items-center justify-center h-full px-4 md:px-6 py-6 md:py-8">
       <div className="max-w-3xl w-full">
-        <div className="text-center mb-16">
+        <div className="text-center mb-8 md:mb-16">
           <h1 
-            className="text-4xl font-bold mb-4 bg-gradient-to-r from-primary via-primary/90 to-primary/80 dark:from-primary dark:via-primary/90 dark:to-primary/70 bg-clip-text text-transparent"
+            className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 md:mb-4 bg-gradient-to-r from-primary via-primary/90 to-primary/80 dark:from-primary dark:via-primary/90 dark:to-primary/70 bg-clip-text text-transparent"
             data-testid="text-greeting"
           >
             Good to see you, CEO.
           </h1>
-          <p className="text-2xl font-semibold text-foreground" data-testid="text-business-pulse">
+          <p className="text-lg sm:text-xl md:text-2xl font-semibold text-foreground" data-testid="text-business-pulse">
             Here's your business pulse for today.
           </p>
         </div>
@@ -82,19 +82,19 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
             </div>
 
             {isLoading ? (
-              <div className="text-center text-muted-foreground">Loading questions...</div>
+              <div className="text-center text-muted-foreground text-sm">Loading questions...</div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 w-full">
                 {questionsToDisplay.map((question, i) => (
                   <div
                     key={i}
                     onClick={() => handleQuestionClick(question)}
-                    className="bg-card hover-elevate active-elevate-2 rounded-xl p-5 text-sm text-foreground cursor-pointer transition-all border border-border shadow-sm"
+                    className="bg-card hover-elevate active-elevate-2 rounded-lg md:rounded-xl p-4 md:p-5 text-sm text-foreground cursor-pointer transition-all border border-border shadow-sm"
                     data-testid={`question-${i}`}
                   >
-                    <div className="flex items-start gap-3">
-                      <MessageSquare className="w-5 h-5 mt-0.5 text-primary flex-shrink-0" />
-                      <span className="flex-1 leading-relaxed">{question}</span>
+                    <div className="flex items-start gap-2 md:gap-3">
+                      <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mt-0.5 text-primary flex-shrink-0" />
+                      <span className="flex-1 leading-relaxed text-sm md:text-base">{question}</span>
                     </div>
                   </div>
                 ))}

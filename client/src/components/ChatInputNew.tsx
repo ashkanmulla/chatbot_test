@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Plus, Mic, Upload, Globe, Send, Search, Image, Bot, Share2, MoreHorizontal, GraduationCap, Palette } from "lucide-react";
+import { Plus, Mic, Upload, Globe, Send, Search, Image, Bot, Share2, MoreHorizontal, GraduationCap, Palette, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -113,8 +113,8 @@ export default function ChatInputNew({
   };
 
   return (
-    <div className="w-full bg-background pb-6">
-      <div className="max-w-3xl mx-auto px-4">
+    <div className="w-full bg-background pb-4 md:pb-6 px-3 md:px-0">
+      <div className="max-w-3xl mx-auto md:px-4">
         <form onSubmit={handleSubmit} className="relative">
           <input
             ref={fileInputRef}
@@ -124,7 +124,7 @@ export default function ChatInputNew({
             onChange={handleFileUpload}
             data-testid="file-input"
           />
-          <div className="relative flex items-center gap-2 bg-background rounded-full border border-border shadow-sm px-4 py-2.5 focus-within:border-primary transition-colors">
+          <div className="relative flex items-center gap-1.5 md:gap-2 bg-background rounded-full border border-border shadow-sm px-3 md:px-4 py-2 md:py-2.5 focus-within:border-primary transition-colors">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -204,9 +204,10 @@ export default function ChatInputNew({
                       data-testid="menu-websearch"
                     >
                       <Globe size={16} className={useWebSearch ? "text-primary" : ""} />
-                      <span className={useWebSearch ? "text-primary font-medium" : ""}>
-                        Web search {useWebSearch ? "✓" : ""}
+                      <span className={`flex-1 ${useWebSearch ? "text-primary font-medium" : ""}`}>
+                        Web search
                       </span>
+                      {useWebSearch && <Check size={16} className="text-primary" />}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className="flex items-center gap-3 cursor-pointer py-2"
@@ -225,30 +226,30 @@ export default function ChatInputNew({
               onKeyDown={handleKeyDown}
               placeholder={useWebSearch ? "Search the web..." : placeholder}
               disabled={disabled}
-              className="flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+              className="flex-1 bg-transparent text-sm md:text-base outline-none placeholder:text-muted-foreground"
               data-testid="input-message"
             />
             <Button
               type="button"
               size="icon"
               variant="ghost"
-              className="h-8 w-8 rounded-full"
+              className="h-8 w-8 md:h-9 md:w-9 rounded-full touch-manipulation"
               data-testid="button-mic"
             >
-              <Mic size={20} />
+              <Mic size={18} className="md:w-5 md:h-5" />
             </Button>
             <Button
               type="submit"
               size="icon"
               disabled={!input.trim() || disabled}
-              className="h-8 w-8 rounded-full bg-foreground hover:bg-foreground/90 text-background disabled:opacity-30"
+              className="h-8 w-8 md:h-9 md:w-9 rounded-full bg-foreground hover:bg-foreground/90 text-background disabled:opacity-30 touch-manipulation"
               data-testid="button-send"
             >
-              <Send size={18} />
+              <Send size={16} className="md:w-[18px] md:h-[18px]" />
             </Button>
           </div>
         </form>
-        <p className="text-xs text-center text-muted-foreground mt-2">
+        <p className="text-xs text-center text-muted-foreground mt-1.5 md:mt-2 px-2">
           CEO Chatbot can make mistakes. Check important info.
         </p>
       </div>

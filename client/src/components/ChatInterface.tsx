@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
-import { LogOut } from "lucide-react";
+import { LogOut, Search } from "lucide-react";
 import Sidebar from "./Sidebar";
 import ChatMessageNew from "./ChatMessageNew";
 import ChatInputNew from "./ChatInputNew";
@@ -32,7 +32,10 @@ export default function ChatInterface() {
   const [isLoading, setIsLoading] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [reasoningSteps, setReasoningSteps] = useState<string[]>([]);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
+    // Start with sidebar closed on mobile, open on desktop
+    return window.innerWidth >= 768;
+  });
   const [selectedModel, setSelectedModel] = useState(() => {
     return localStorage.getItem("selected-ollama-model") || "llama3.2";
   });
@@ -267,7 +270,7 @@ export default function ChatInterface() {
         id: (Date.now() + 1).toString(),
         role: "assistant",
         content:
-          "⚠️ Ollama connection failed. To enable AI responses:\n\n1. Install Ollama from https://ollama.ai\n2. Run: ollama serve\n3. Pull a model: ollama pull llama3.2\n4. Restart this application\n\nSee README.md for detailed setup instructions.",
+          "Ollama connection failed. To enable AI responses:\n\n1. Install Ollama from https://ollama.ai\n2. Run: ollama serve\n3. Pull a model: ollama pull llama3.2\n4. Restart this application\n\nSee README.md for detailed setup instructions.",
       };
 
       setConversations((prev) =>
@@ -305,15 +308,15 @@ export default function ChatInterface() {
       />
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Global Header - Always Visible */}
-        <header className="border-b border-border px-4 py-3 bg-background">
-          <div className="flex items-center justify-between">
+        {/* Global Header - Mobile-Responsive */}
+        <header className="border-b border-border px-3 md:px-4 py-2 md:py-3 bg-background">
+          <div className="flex items-center justify-between gap-2">
             {/* Left: CEO Chatbot Branding + Model Info */}
-            <div className="flex items-center gap-3">
-              <div>
-                <h1 className="text-lg font-semibold text-foreground">CEO Chatbot</h1>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="min-w-0 flex items-center gap-2">
+                <h1 className="text-base md:text-lg font-semibold text-foreground">CEO Chatbot</h1>
+                <div className="flex items-center gap-1 md:gap-2">
+                  <span className="hidden md:inline text-xs text-muted-foreground">
                     Using: {ollamaModels.find(m => m.id === selectedModel)?.name || selectedModel}
                   </span>
                   <ModelSelector selectedModel={selectedModel} onModelChange={setSelectedModel} />
@@ -321,8 +324,8 @@ export default function ChatInterface() {
               </div>
             </div>
 
-            {/* Middle: Status Indicators */}
-            <div className="flex items-center gap-2">
+            {/* Middle: Status Indicators - Hidden on mobile */}
+            <div className="hidden md:flex items-center gap-2">
               {isThinking && reasoningSteps.length > 0 && (
                 <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded text-xs text-primary">
                   <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
@@ -331,14 +334,15 @@ export default function ChatInterface() {
               )}
               {reasoningSteps.some(step => step.includes("Searching web")) && (
                 <div className="flex items-center gap-1 px-2 py-1 bg-muted rounded text-xs text-primary">
-                  <span>🔍 Web search enabled</span>
+                  <Search className="w-3 h-3" />
+                  <span>Web search enabled</span>
                 </div>
               )}
             </div>
 
             {/* Right: Account Controls */}
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-foreground" data-testid="text-header-username">
+            <div className="flex items-center gap-2 md:gap-3">
+              <span className="hidden sm:inline-block text-sm font-medium text-foreground truncate max-w-[120px]" data-testid="text-header-username">
                 Welcome Shaista
               </span>
               <ThemeToggle />

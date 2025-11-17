@@ -36,6 +36,7 @@ export default function Sidebar({
 
   return (
     <>
+      {/* Show hamburger when sidebar is closed (mobile AND desktop) */}
       {!isOpen && (
         <Button
           variant="ghost"
@@ -48,10 +49,22 @@ export default function Sidebar({
         </Button>
       )}
 
+      {/* Mobile overlay when sidebar is open */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={onToggle}
+          data-testid="sidebar-overlay"
+        />
+      )}
+
+      {/* Sidebar - responsive */}
       <div
         className={`${
+          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        } ${
           isOpen ? "w-64" : "w-0"
-        } bg-sidebar border-r border-sidebar-border transition-all duration-300 flex flex-col overflow-hidden`}
+        } fixed md:relative inset-y-0 left-0 z-50 bg-sidebar border-r border-sidebar-border transition-all duration-300 flex flex-col overflow-hidden`}
         data-testid="sidebar"
       >
         <div className="p-2 space-y-1">

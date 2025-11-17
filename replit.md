@@ -51,6 +51,15 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 - Interactive and responsive charts
 - Tables with styled formatting
 
+✅ **Dynamic "Most Asked Questions"**
+- Replaces static examples with real usage data
+- Shows top 6 most frequently asked questions
+- Based on last 30 days of user activity
+- Clickable questions for quick chat start
+- Case-insensitive aggregation with original text display
+- Fallback to starter questions when no data exists
+- Multi-tenant isolation (users only see their own questions)
+
 ✅ **Professional Design**
 - Exact color scheme (#10A37F primary)
 - Responsive layout
@@ -58,6 +67,20 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 - Accessibility features
 
 ## Setup Status
+
+### ✅ Completed (November 17, 2025)
+- **"Most Asked Questions" Feature (NEW - November 17, 2025)**:
+  * ✅ **Dynamic EmptyState**: Replaced static Examples/Capabilities/Limitations with real usage data
+  * ✅ **Questions Tracking**: New `questions_log` table stores user queries with timestamps
+  * ✅ **Smart Aggregation**: Case-insensitive grouping with original text preservation
+  * ✅ **Frequency Ranking**: Shows top 6 most asked questions from last 30 days
+  * ✅ **Clickable Questions**: One-click to send question directly to chat
+  * ✅ **Fallback Mode**: Shows 6 starter questions when no usage data exists
+  * ✅ **Multi-Tenant Security**: userId filtering prevents cross-user data leakage
+  * ✅ **Dual Storage Support**: Works in both PostgreSQL and MemStorage modes
+  * ✅ **API Endpoints**: POST /api/questions/log, GET /api/questions/top
+  * ✅ **Automatic Logging**: Every chat message logged via /api/chat endpoint
+  * ✅ **Non-Blocking**: Question logging failures don't interrupt chat flow
 
 ### ✅ Completed (November 15, 2025)
 - **M0 (Platform Readiness)**: Database persistence, authentication, conversation management
@@ -108,6 +131,7 @@ This is a professional AI chat application inspired by ChatGPT's interface, feat
 - **Authentication**: Session-based auth with X-Session-Id header
 - **Conversation ownership**: Verified before access
 - **Document privacy**: RAG search filters by user_id metadata
+- **Question privacy**: Each user sees only their own "Most Asked Questions"
 
 ## File Structure
 

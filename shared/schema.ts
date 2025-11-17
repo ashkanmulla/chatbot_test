@@ -183,3 +183,27 @@ export const insertSessionSchema = createInsertSchema(sessions).omit({
 
 export type InsertSession = z.infer<typeof insertSessionSchema>;
 export type Session = typeof sessions.$inferSelect;
+
+// Questions log table for tracking user questions and "Most Asked Questions" feature
+export const questionsLog = pgTable("questions_log", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  questionText: text("question_text").notNull(),
+  source: text("source").notNull().default("chat_ui"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const questionsLogRelations = relations(questionsLog, ({ one }) => ({
+  user: one(users, {
+    fields: [questionsLog.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertQuestionLogSchema = createInsertSchema(questionsLog).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertQuestionLog = z.infer<typeof insertQuestionLogSchema>;
+export type QuestionLog = typeof questionsLog.$inferSelect;

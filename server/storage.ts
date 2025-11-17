@@ -11,15 +11,18 @@ import {
   type InsertDocumentChunk,
   type Session,
   type InsertSession,
+  type QuestionLog,
+  type InsertQuestionLog,
   users,
   conversations,
   messages,
   documents,
   documentChunks,
   sessions,
+  questionsLog,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, lt } from "drizzle-orm";
+import { eq, desc, lt, sql, gte } from "drizzle-orm";
 import crypto from "crypto";
 
 // Conversation message interface for compatibility
@@ -64,6 +67,10 @@ export interface IStorage {
   createDocumentChunk(chunk: InsertDocumentChunk): Promise<DocumentChunk>;
   createDocumentChunks(chunks: InsertDocumentChunk[]): Promise<DocumentChunk[]>;
   getDocumentChunks(documentId: string): Promise<DocumentChunk[]>;
+  
+  // Questions log methods
+  logQuestion(question: InsertQuestionLog): Promise<QuestionLog>;
+  getTopQuestions(userId: string, days: number, limit: number): Promise<Array<{ questionText: string; count: number }>>;
 }
 
 // In-memory storage implementation (no database required)
@@ -291,6 +298,51 @@ export class MemStorage implements IStorage {
     const chunks = this.documentChunks.get(documentId) || [];
     return chunks.sort((a, b) => a.chunkIndex - b.chunkIndex);
   }
+  
+  // Questions log methods
+  private questionsLog: Map<string, QuestionLog> = new Map();
+  
+  async logQuestion(question: InsertQuestionLog): Promise<QuestionLog> {
+    const newQuestion: QuestionLog = {
+      id: crypto.randomUUID(),
+      userId: question.userId,
+      questionText: question.questionText,
+      source: question.source || "chat_ui",
+      createdAt: new Date(),
+    };
+    
+    this.questionsLog.set(newQuestion.id, newQuestion);
+    return newQuestion;
+  }
+  
+  async getTopQuestions(userId: string, days: number, limit: number): Promise<Array<{ questionText: string; count: number }>> {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - days);
+    
+    // Filter questions within the time window AND by userId
+    const recentQuestions = Array.from(this.questionsLog.values())
+      .filter(q => q.createdAt >= cutoffDate && q.userId === userId);
+    
+    // Group by normalized question text and count, keeping original text
+    const questionCounts = new Map<string, { original: string; count: number }>();
+    for (const question of recentQuestions) {
+      const normalized = question.questionText.toLowerCase().trim();
+      const existing = questionCounts.get(normalized);
+      if (existing) {
+        existing.count++;
+      } else {
+        questionCounts.set(normalized, { original: question.questionText, count: 1 });
+      }
+    }
+    
+    // Convert to array and sort by count (desc)
+    const result = Array.from(questionCounts.values())
+      .map(({ original, count }) => ({ questionText: original, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, limit);
+    
+    return result;
+  }
 }
 
 export class DatabaseStorage implements IStorage {
@@ -491,6 +543,46 @@ export class DatabaseStorage implements IStorage {
       .from(documentChunks)
       .where(eq(documentChunks.documentId, documentId))
       .orderBy(documentChunks.chunkIndex);
+  }
+  
+  // Questions log methods
+  async logQuestion(question: InsertQuestionLog): Promise<QuestionLog> {
+    const [newQuestion] = await this.db
+      .insert(questionsLog)
+      .values(question)
+      .returning();
+    return newQuestion;
+  }
+  
+  async getTopQuestions(userId: string, days: number, limit: number): Promise<Array<{ questionText: string; count: number }>> {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - days);
+    
+    // Get recent questions from database filtered by userId
+    const recentQuestions = await this.db
+      .select()
+      .from(questionsLog)
+      .where(sql`${questionsLog.createdAt} >= ${cutoffDate} AND ${questionsLog.userId} = ${userId}`);
+    
+    // Group by normalized question text and count, keeping original text
+    const questionCounts = new Map<string, { original: string; count: number }>();
+    for (const question of recentQuestions) {
+      const normalized = question.questionText.toLowerCase().trim();
+      const existing = questionCounts.get(normalized);
+      if (existing) {
+        existing.count++;
+      } else {
+        questionCounts.set(normalized, { original: question.questionText, count: 1 });
+      }
+    }
+    
+    // Convert to array and sort by count (desc)
+    const result = Array.from(questionCounts.values())
+      .map(({ original, count }) => ({ questionText: original, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, limit);
+    
+    return result;
   }
 }
 

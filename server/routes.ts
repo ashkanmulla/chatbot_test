@@ -42,6 +42,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true });
   });
 
+  // Questions log endpoints
+  app.post("/api/questions/log", authMiddleware, async (req, res) => {
+    try {
+      const userId = (req as any).userId;
+      const { questionText, source } = req.body;
+      
+      await storage.logQuestion({
+        userId,
+        questionText,
+        source: source || "chat_ui",
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Log question error:", error);
+      res.status(500).json({ error: "Failed to log question" });
+    }
+  });
+
+  app.get("/api/questions/top", authMiddleware, async (req, res) => {
+    try {
+      const userId = (req as any).userId;
+      const days = parseInt(req.query.days as string) || 30;
+      const limit = parseInt(req.query.limit as string) || 6;
+      
+      const topQuestions = await storage.getTopQuestions(userId, days, limit);
+      res.json(topQuestions);
+    } catch (error) {
+      console.error("Get top questions error:", error);
+      res.status(500).json({ error: "Failed to get top questions" });
+    }
+  });
+
   // Conversation management endpoints (protected)
   app.post("/api/conversations", authMiddleware, async (req, res) => {
     try {
@@ -165,6 +198,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Add user message to conversation history (after retrieving history)
       await storage.addToConversationHistory(convId, "user", message);
+      
+      // Log the question for "Most Asked Questions" feature
+      try {
+        await storage.logQuestion({
+          userId,
+          questionText: message,
+          source: "chat_ui",
+        });
+      } catch (logError) {
+        console.error("Failed to log question (non-fatal):", logError);
+        // Continue processing even if logging fails
+      }
       
       // Send thinking indicator for web search
       if (useWebSearch) {

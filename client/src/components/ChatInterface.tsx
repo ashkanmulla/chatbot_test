@@ -354,7 +354,7 @@ export default function ChatInterface() {
 
         <div className="flex-1 overflow-y-auto" data-testid="container-messages">
           {!activeConversation || activeConversation.messages.length === 0 ? (
-            <EmptyState />
+            <EmptyState onQuestionClick={(question) => handleSend(question, false)} />
           ) : (
             <>
               {activeConversation.messages.map((message) => (

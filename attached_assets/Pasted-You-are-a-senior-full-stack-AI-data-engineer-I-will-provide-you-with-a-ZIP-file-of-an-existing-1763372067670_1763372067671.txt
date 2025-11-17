@@ -1,0 +1,367 @@
+You are a senior full-stack AI + data engineer.
+
+I will provide you with a ZIP file of an existing project called **PulseAI** (a full-stack KPI / finance NL→SQL chatbot with SQLite, FastAPI backend, and a React/Next.js frontend).
+
+Your job:
+✅ Reuse the existing PulseAI codebase as much as possible  
+✅ Implement a proper Excel → staging → clean finance KPI pipeline  
+✅ Add a “Most Asked Questions” feature (backend + frontend)  
+✅ Switch LLM usage to a local **Ollama** model (no paid APIs)  
+❌ Do NOT redesign or break the existing frontend layout – only minimally change the specific “Examples / Capabilities / Limitations” section as described.
+
+I want you to generate updated, ready-to-run code files (full file contents, not just snippets) and clear instructions.
+
+------------------------------------------------
+A. FIRST: UNDERSTAND THE EXISTING PULSEAI PROJECT
+------------------------------------------------
+
+1. Inspect the ZIP and understand:
+   - The **backend** (FastAPI) entrypoints and config (e.g., `backend/`, `backend/api.py`, `backend/config.py`).
+   - The **core application / agents** (e.g., `app/`, `app/database.py`, `app/handler.py`, `app/agents/*`, `app/models.py`).
+   - The **frontend** (React / Next.js app, probably under `frontend/`).
+   - The existing **SQLite DB** and table(s), especially the main KPI table (`kpi_data` or similar).
+
+2. DO NOT change the overall architecture:
+   - Keep the FastAPI + SQLite + React/Next.js structure.
+   - Keep the core NL→SQL → SQLite → answer flow.
+   - Keep the main KPI table schema (`kpi_data`) that the LLM agents are already using for SQL generation.
+   - Keep the existing chat UI structure, streaming behaviour, etc.
+
+We will ADD data pipeline and logging features and only minimally adjust one small frontend section.
+
+------------------------------------------------
+B. IMPLEMENT EXCEL → STAGING → KPI PIPELINE
+------------------------------------------------
+
+Goal: I have ~500 Excel files with finance data. I want a robust staging + transform pipeline inside the PulseAI project that converts those Excel files into the final KPI format that PulseAI already expects (the `kpi_data` table schema).
+
+**Constraints:**
+- The user is non-technical and will run everything locally on Windows.
+- DB: SQLite, stored as a local file (e.g., `kpi_data.db` or `finance.db`).
+- Excel files: assume a local folder (you can choose a sensible default like `data/excel_raw/`).
+- PulseAI’s existing main KPI table schema (`kpi_data`) MUST remain unchanged, because the agents and prompts rely on it.
+
+### B1. Add a STAGING LAYER inside the backend
+
+Inside the backend/app folder (or a new `app/etl/` or `app/data_pipeline/` module), implement:
+
+1. **Staging tables in SQLite**
+
+In the same SQLite database (or a dedicated one, but preferably reusing the main DB with extra tables), create the following tables:
+
+- `staging_files`
+  - `file_id` (INTEGER PRIMARY KEY AUTOINCREMENT)
+  - `file_name` (TEXT)
+  - `file_path` (TEXT)
+  - `loaded_at` (DATETIME)
+
+- `staging_rows`
+  - `row_id` (INTEGER PRIMARY KEY AUTOINCREMENT)
+  - `file_id` (INTEGER, FOREIGN KEY → staging_files.file_id)
+  - `sheet_name` (TEXT)
+  - `row_index` (INTEGER)        -- Excel row number
+  - `raw_json` (TEXT)            -- JSON string: {"ColumnName": "Value", ...}
+  - `loaded_at` (DATETIME)
+
+Optionally also add:
+
+- `transactions_fact`
+  - `txn_id` (INTEGER PRIMARY KEY AUTOINCREMENT)
+  - `txn_date` (DATE)
+  - `account_code` (TEXT)
+  - `customer_name` (TEXT NULL)
+  - `description` (TEXT NULL)
+  - `amount` (REAL)
+  - `currency` (TEXT)         -- default 'AED' is fine
+  - `type` (TEXT)             -- e.g. 'SALE', 'CASH_IN', 'CASH_OUT', 'EXPENSE'
+  - `source_file_id` (INTEGER, FK → staging_files.file_id)
+  - `source_row_index` (INTEGER)
+
+2. Add a reusable DB init/migration function that:
+   - Ensures these new tables exist (CREATE TABLE IF NOT EXISTS).
+   - Keeps the existing `kpi_data` table intact.
+
+### B2. Excel ingestion → staging_files + staging_rows
+
+Create a Python module, for example `app/etl/ingest_staging.py`, with a function like:
+
+- `run_excel_ingestion(excel_folder: Path) -> IngestionSummary`
+
+Responsibilities:
+
+- Scan a configurable folder (e.g., `data/excel_raw/`) for all `.xlsx` files.
+- For each file:
+  1. Insert a row into `staging_files` with file name, path, and loaded_at.
+  2. Read all sheets using pandas (`openpyxl` engine).
+  3. Assume header row is the first non-empty row.
+  4. For each data row:
+     - Build a dict `{column_name: cell_value, ...}`.
+     - Serialize to JSON.
+     - Insert into `staging_rows` with:
+       - `file_id`
+       - `sheet_name`
+       - `row_index` (Excel row index)
+       - `raw_json`
+       - `loaded_at`
+
+Requirements:
+- If an individual file fails, log the error but continue with other files.
+- Return a summary object:
+  - number of files processed
+  - number of rows inserted
+  - list of failed files with error messages
+
+### B3. Transform staging_rows → transactions_fact (optional, but recommended)
+
+In a module like `app/etl/transform_finance.py`, implement:
+
+- A function `run_transform_to_transactions()` that:
+  - Reads from `staging_rows`.
+  - Applies heuristics to identify transaction rows:
+    - It must have a date-like field: keys like ["Date", "Txn Date", "PostingDate"].
+    - It must have an amount field: keys like ["Amount", "Value", "Sales_AED"].
+    - It should have something like an account/category: ["Account", "GL_Account", "AccountCode"].
+  - Map raw JSON keys to standard fields:
+    - `txn_date` ← one of ["Date", "Txn Date", "PostingDate"].
+    - `amount` ← one of ["Amount", "Value", "Sales_AED"].
+    - `account_code` ← one of ["Account", "GL_Account", "AccountCode"].
+    - `customer_name` ← one of ["Customer", "Client", "Customer Name"] if present.
+    - `description` ← ["Description", "Narration", "Remarks"] if present.
+    - `type` ← infer from e.g. ["Type", "Category", "DrCr"] when possible; otherwise 'UNKNOWN'.
+  - Insert cleaned records into `transactions_fact`, with foreign key fields `source_file_id` and `source_row_index`.
+
+Make the transform idempotent or provide a way to truncate `transactions_fact` before re-running.
+
+### B4. Aggregate transactions_fact → PulseAI’s KPI format
+
+PulseAI’s main table (`kpi_data`) is a wide KPI schema (entity, kpi, category, budget_actual, year, Jan..Dec, Jan_YTD..Dec_YTD).
+
+Add a function, e.g. `run_aggregate_to_kpi(excel_entity_mapping, kpi_mapping, output_csv_path)` that:
+
+- Reads from `transactions_fact`.
+- For each transaction:
+  - Derive:
+    - `year` and `month` from `txn_date`.
+    - `entity` based on some mapping (e.g. “Business Unit / Company name”).
+    - `kpi` based on account_code / type mapping (e.g. "Total Sales", "Total Cash In", "Net Profit").
+    - `budget_actual` (for now default to "Actual").
+    - `category` (e.g. "Financial" by default).
+- For each (entity, kpi, category, budget_actual, year):
+  - Compute monthly sums:
+    - `Jan`, `Feb`, ..., `Dec`.
+  - Compute YTD:
+    - `Jan_YTD = Jan`
+    - `Feb_YTD = Jan + Feb`
+    - ...
+    - `Dec_YTD = sum of Jan..Dec`.
+
+Write the result into a CSV whose headers exactly match the PulseAI expected CSV schema (Entity, KPI, Category, COVID, Budget/Actual, Year, Jan…Dec, Jan YTD…Dec YTD). You can keep `COVID` empty if not applicable.
+
+Finally, wire this aggregation so that we can regenerate the main KPI DB:
+- Either by calling the existing CLI / init-db logic with our new CSV.
+- Or by writing directly into the `kpi_data` table in SQLite.
+
+### B5. Expose ingestion & transform via FastAPI
+
+Add admin-only endpoints in the backend (e.g., in `backend/api.py`):
+
+- `POST /admin/ingest-excel`
+  - Triggers `run_excel_ingestion(...)`.
+  - Returns JSON summary.
+
+- `POST /admin/transform-finance`
+  - Triggers:
+    - `run_transform_to_transactions()`
+    - `run_aggregate_to_kpi(...)` and then regenerates `kpi_data`.
+  - Returns:
+    - number of transactions inserted
+    - number of KPI rows generated
+    - warnings/skipped rows count.
+
+These endpoints will be used manually (e.g., with curl/Postman) to load or refresh finance data from the Excel folder. They are not exposed to the CEO directly.
+
+------------------------------------------------
+C. ADD CHAT HISTORY LOGGING + “MOST ASKED QUESTIONS”
+------------------------------------------------
+
+The current frontend has a static section that looks like:
+
+- **Examples**
+  "Create a bar chart: Sales Jan 100, Feb 150, Mar 200"
+  "Show me a line chart of temperature: Mon 20°C, Tue 22°C, Wed 25°C"
+  "Make a pie chart: Apples 40%, Oranges 30%, Bananas 30%"
+
+- **Capabilities**
+  Generate interactive charts and graphs automatically
+  Upload and analyze documents (PDF, DOCX, XLSX, etc.)
+  Search the web for current information
+
+- **Limitations**
+  May occasionally generate incorrect information
+  May occasionally produce harmful instructions or biased content
+  Limited knowledge of world and events after 2021
+
+I want to REMOVE this static "Examples / Capabilities / Limitations" block, and INSTEAD show the **Top 6 Most Asked Questions** based on real chat usage, coming from the backend.
+
+### C1. Backend: questions_log table
+
+In the same SQLite DB, add a table:
+
+- `questions_log`
+  - `id` (INTEGER PRIMARY KEY AUTOINCREMENT)
+  - `question_text` (TEXT)
+  - `created_at` (DATETIME)
+  - `source` (TEXT)       -- e.g. 'chat_ui'
+  - (optional) `user_id` if you want to support multiple users later.
+
+Make sure it is created alongside the other tables during DB initialization/migration.
+
+### C2. Log every user question
+
+Wherever the backend currently handles incoming user questions (for example, the main chat/query endpoint like `POST /query` or `/query/stream`):
+
+- After extracting the user’s natural language question, insert a row into `questions_log` with:
+  - `question_text`
+  - `created_at = now()`
+  - `source = 'chat_ui'`
+
+This must happen for every question sent from the frontend.
+
+### C3. Add “top questions” endpoint
+
+Create a new FastAPI endpoint, for example:
+
+- `GET /questions/top`
+  - Query parameters:
+    - `days` (optional, default 30)
+    - `limit` (optional, default 6)
+  - Behavior:
+    - Consider only rows with `created_at >= now() - days`.
+    - Normalize `question_text` by trimming and lowercasing.
+    - Group by normalized text, count frequency.
+    - Order by:
+      - frequency DESC, then
+      - most recent `created_at` DESC.
+    - Return an array of at most `limit` items, each with:
+      - `question_text` (original or normalized)
+      - `count`.
+
+This endpoint is what the frontend will call to show the “Top 6 Most Asked Questions”.
+
+### C4. Frontend: replace the static Examples/Capabilities/Limitations block
+
+Now update ONLY the specific part of the frontend that currently displays:
+
+- Examples
+- Capabilities
+- Limitations
+- Those example lines like:
+  - "Create a bar chart: Sales Jan 100, Feb 150, Mar 200"
+  - "Show me a line chart of temperature..."
+  - "Make a pie chart: Apples 40%, Oranges 30%, Bananas 30%"
+
+**Strict constraints for the frontend changes:**
+- Do NOT change the overall page layout, styling system, or core chat components.
+- Do NOT change the header, chat panel, input area, streaming UX, etc.
+- ONLY remove that static text section and replace it with:
+  - A heading like: “Most Asked Questions”
+  - A list or grid of up to 6 clickable question “chips” or buttons.
+
+Implementation details:
+
+- On initial page load:
+  - Call `GET /questions/top?limit=6` to fetch the top questions.
+- Render each question as a clickable item.
+- When the user clicks one of these questions:
+  - Treat it exactly as if the user typed that question into the chat box and pressed send:
+    - It should appear in the chat as a user message.
+    - It should trigger the same backend query/streaming process.
+    - The answer should be computed from the database using the existing flow.
+
+If no questions exist yet (e.g., new system), you can show a fallback like:
+- A message: “No questions yet – start by asking something like: …”
+- Or a few safe static starter queries.
+
+------------------------------------------------
+D. SWITCH LLM USAGE TO LOCAL OLLAMA (NO PAID APIS)
+------------------------------------------------
+
+The current PulseAI project likely uses external models like Gemini, OpenAI or Together via model IDs such as:
+- `google-gla:gemini-2.5-flash`
+- `google-gla:gemini-2.5-flash-lite`
+- `together:moonshotai/Kimi-K2-Instruct`
+
+I want to run **only local open-source models via Ollama**.
+
+Requirements:
+
+1. Remove any hard dependency on external paid APIs (OpenAI, Google, Together).
+2. Integrate with a local Ollama server instead, e.g.:
+   - `http://localhost:11434`
+   - Model name example: `"llama3"` (or configurable).
+
+Approach (you choose the cleanest way):
+
+- Either:
+  - Use an OpenAI-compatible adapter/proxy for Ollama and then set:
+    - `OPENAI_BASE_URL = http://localhost:11434/v1`
+    - `OPENAI_API_KEY = "dummy"`
+    - Models like `"openai:llama3"` in the project config.
+- Or:
+  - Implement a small `llm_client.py` module that issues direct HTTP requests to Ollama’s API, and update the agent creation code to use this client.
+
+In either case:
+
+- Expose configuration via environment variables or a single config file:
+  - `LLM_BASE_URL`
+  - `LLM_MODEL_NAME`
+- Ensure ALL model calls used for:
+  - SQL generation,
+  - response explanation,
+  - planners, etc.
+  go through this new Ollama-based client or configuration.
+- Make sure the system can run fully offline with just Ollama and SQLite.
+
+Very important for the finance use case:
+- The LLM must NEVER invent numeric values.
+- For all numeric answers, it must only use numbers returned from the SQLite queries.
+- Keep or implement the same safety logic that:
+  - The SQL is validated.
+  - The response generator gets the DB results and formats them, but does not introduce new numeric facts.
+
+------------------------------------------------
+E. DELIVERABLES
+------------------------------------------------
+
+Please produce:
+
+1. A short summary of:
+   - New modules/files you added (for staging, transform, logging, Ollama).
+   - Changes you made in existing files (backend & frontend).
+   - Any new environment variables or config values.
+
+2. Full updated code for:
+   - New staging/ETL modules and functions.
+   - DB init / migration changes (including new tables).
+   - New admin endpoints: `/admin/ingest-excel`, `/admin/transform-finance`.
+   - New questions logging endpoint: `/questions/top`.
+   - Updated query handling code to log questions.
+   - Updated frontend component(s) where the old “Examples / Capabilities / Limitations” block existed, now replaced with “Most Asked Questions” buttons.
+
+3. Clear step-by-step run instructions for a non-technical Windows user, for example:
+   - Install Python and dependencies.
+   - Place Excel files into the configured folder (e.g., `data/excel_raw/`).
+   - Run DB init / migrations.
+   - Call `/admin/ingest-excel`.
+   - Call `/admin/transform-finance`.
+   - Start Ollama with the chosen model.
+   - Start the backend and frontend.
+   - Open the UI, see the “Most Asked Questions” section, and test clicking them.
+
+4. Anywhere you make assumptions (about paths, entity mappings, KPI mappings, etc.), document them clearly in comments and in a short markdown note so that I can adjust them later.
+
+Work carefully and consistently. Do not skip any part:
+- The Excel → staging → KPI pipeline MUST be fully wired.
+- The `questions_log` and “Most Asked” UI MUST be fully functional.
+- The LLM MUST be switched to Ollama-only.
+- The frontend layout MUST remain intact except for replacing the specific “Examples/Capabilities/Limitations” block with the dynamic top-6 questions section.

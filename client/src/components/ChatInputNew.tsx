@@ -113,8 +113,8 @@ export default function ChatInputNew({
   };
 
   return (
-    <div className="w-full bg-background pb-4 md:pb-6 px-3 md:px-0">
-      <div className="max-w-3xl mx-auto md:px-4">
+    <div className="w-full bg-background pb-3 md:pb-4 px-3 md:px-0">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10">
         <form onSubmit={handleSubmit} className="relative">
           <input
             ref={fileInputRef}
@@ -124,7 +124,7 @@ export default function ChatInputNew({
             onChange={handleFileUpload}
             data-testid="file-input"
           />
-          <div className="relative flex items-center gap-1.5 md:gap-2 bg-background rounded-full border border-border shadow-sm px-3 md:px-4 py-2 md:py-2.5 focus-within:border-primary transition-colors">
+          <div className="relative flex items-center gap-1.5 md:gap-2 bg-background rounded-full border border-border shadow-sm px-3 md:px-4 py-2 sm:py-2.5 lg:py-3 focus-within:border-primary transition-colors">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -137,48 +137,48 @@ export default function ChatInputNew({
                   <Plus size={20} />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuContent align="start" className="w-52">
                 <DropdownMenuItem
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  className="flex items-center gap-2.5 cursor-pointer py-2"
                   data-testid="menu-upload"
                 >
-                  <Upload size={18} />
-                  <span>Add photos & files</span>
+                  <Upload size={16} />
+                  <span className="text-sm">Add photos & files</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  className="flex items-center gap-2.5 cursor-pointer py-2"
                   data-testid="menu-deep-research"
                 >
-                  <Search size={18} />
-                  <span>Deep research</span>
+                  <Search size={16} />
+                  <span className="text-sm">Deep research</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  className="flex items-center gap-2.5 cursor-pointer py-2"
                   data-testid="menu-create-image"
                 >
-                  <Image size={18} />
-                  <span>Create image</span>
+                  <Image size={16} />
+                  <span className="text-sm">Create image</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  className="flex items-center gap-2.5 cursor-pointer py-2"
                   data-testid="menu-agent-mode"
                 >
-                  <Bot size={18} />
-                  <span>Agent mode</span>
+                  <Bot size={16} />
+                  <span className="text-sm">Agent mode</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="flex items-center gap-3 cursor-pointer py-2.5"
+                  className="flex items-center gap-2.5 cursor-pointer py-2"
                   data-testid="menu-add-sources"
                 >
-                  <Share2 size={18} />
-                  <span>Add sources</span>
+                  <Share2 size={16} />
+                  <span className="text-sm">Add sources</span>
                 </DropdownMenuItem>
                 
                 <DropdownMenuSeparator />
                 
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="flex items-center gap-3 cursor-pointer py-2.5">
+                  <DropdownMenuSubTrigger className="flex items-center gap-2.5 cursor-pointer py-2">
                     <MoreHorizontal size={18} />
                     <span>More</span>
                   </DropdownMenuSubTrigger>

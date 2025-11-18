@@ -51,50 +51,55 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-full px-4 md:px-6 py-6 md:py-8">
+    <div className="flex flex-col items-center justify-center h-full px-4 sm:px-6 py-6">
       <div className="max-w-3xl w-full">
-        <div className="text-center mb-8 md:mb-16">
+        <div className="text-center mb-6 sm:mb-8">
           <h1 
-            className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 md:mb-4 bg-gradient-to-r from-primary via-primary/90 to-primary/80 dark:from-primary dark:via-primary/90 dark:to-primary/70 bg-clip-text text-transparent"
+            className="font-semibold mb-2 text-foreground"
+            style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)' }}
             data-testid="text-greeting"
           >
             Good to see you, CEO.
           </h1>
-          <p className="text-lg sm:text-xl md:text-2xl font-semibold text-foreground" data-testid="text-business-pulse">
+          <p 
+            className="text-muted-foreground" 
+            style={{ fontSize: 'clamp(0.875rem, 2vw, 1rem)' }}
+            data-testid="text-business-pulse"
+          >
             Here's your business pulse for today.
           </p>
         </div>
 
-        <div className="flex flex-col items-center space-y-6">
+        <div className="flex flex-col items-center">
           <div className="w-full">
-            <div className="flex items-center justify-center gap-2 mb-4">
+            <div className="flex items-center justify-center gap-2 mb-3">
               {topQuestions && topQuestions.length > 0 ? (
                 <>
-                  <Sparkles className="w-5 h-5 text-primary" />
-                  <h2 className="text-lg font-medium text-foreground">Most Asked Questions</h2>
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <h2 className="text-sm font-medium text-foreground">Most Asked Questions</h2>
                 </>
               ) : (
                 <>
-                  <Lightbulb className="w-5 h-5 text-primary" />
-                  <h2 className="text-lg font-medium text-foreground">Suggested Questions</h2>
+                  <Lightbulb className="w-4 h-4 text-primary" />
+                  <h2 className="text-sm font-medium text-foreground">Suggested Questions</h2>
                 </>
               )}
             </div>
 
             {isLoading ? (
-              <div className="text-center text-muted-foreground text-sm">Loading questions...</div>
+              <div className="text-center text-muted-foreground text-xs">Loading questions...</div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 w-full">
                 {questionsToDisplay.map((question, i) => (
                   <div
                     key={i}
                     onClick={() => handleQuestionClick(question)}
-                    className="bg-card hover-elevate active-elevate-2 rounded-lg md:rounded-xl p-4 md:p-5 text-sm text-foreground cursor-pointer transition-all border border-border shadow-sm"
+                    className="bg-card hover-elevate active-elevate-2 rounded-md p-2.5 sm:p-3 text-foreground cursor-pointer transition-all border border-border min-h-[44px] flex items-center"
                     data-testid={`question-${i}`}
                   >
-                    <div className="flex items-start gap-2 md:gap-3">
-                      <MessageSquare className="w-4 h-4 md:w-5 md:h-5 mt-0.5 text-primary flex-shrink-0" />
-                      <span className="flex-1 leading-relaxed text-sm md:text-base">{question}</span>
+                    <div className="flex items-start gap-2 flex-1">
+                      <MessageSquare className="w-3.5 h-3.5 mt-0.5 text-primary flex-shrink-0" />
+                      <span className="flex-1 text-xs sm:text-sm leading-snug">{question}</span>
                     </div>
                   </div>
                 ))}
@@ -102,7 +107,7 @@ export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
             )}
 
             {topQuestions && topQuestions.length > 0 && (
-              <p className="text-sm text-muted-foreground text-center mt-6">
+              <p className="text-xs text-muted-foreground text-center mt-3">
                 Based on the last 30 days
               </p>
             )}

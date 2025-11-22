@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     
     # Excel Ingestion
     EXCEL_UPLOAD_DIR: str = "./data/uploads/excel"
+    BASE_DATA_PATH: str = "./data/base_data"  # Base folder for Excel files to scan
     MAX_EXCEL_FILE_SIZE_MB: int = 100
     
     # Insights

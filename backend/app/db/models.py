@@ -1,16 +1,312 @@
 """
 SQLAlchemy database models
-Store metadata about Excel files, metrics, query plans, and insights
+Store metadata about Excel files, metrics, query plans, insights, and canonical data
 """
-from sqlalchemy import Column, Integer, String, Text, JSON, DateTime, Float, Boolean, ForeignKey
+from sqlalchemy import Column, Integer, String, Text, JSON, DateTime, Float, Boolean, ForeignKey, Numeric, Date, Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.db.connection import Base
+import enum
 
+
+# ============================================================================
+# ENUMS
+# ============================================================================
+
+class SheetType(str, enum.Enum):
+    """Types of Excel sheets detected by profiling"""
+    FINANCE_MONTHLY_PIVOT = "FINANCE_MONTHLY_PIVOT"  # Month columns: Jan, Feb, Mar...
+    FINANCE_TRANSACTIONAL = "FINANCE_TRANSACTIONAL"  # Columns: Date, Entity, KPI, Value
+    HR_HEADCOUNT = "HR_HEADCOUNT"
+    OPS_VOLUME = "OPS_VOLUME"
+    UNKNOWN = "UNKNOWN"
+
+
+class IngestionStatus(str, enum.Enum):
+    """Status of file/sheet ingestion"""
+    PENDING = "PENDING"
+    SCANNING = "SCANNING"
+    PROFILING = "PROFILING"
+    MAPPING = "MAPPING"
+    LOADING = "LOADING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class LoadStatus(str, enum.Enum):
+    """Status of fact table records"""
+    DRAFT = "DRAFT"          # Loaded but not validated
+    VALIDATED = "VALIDATED"  # Passed QA checks
+    REJECTED = "REJECTED"    # Failed QA checks
+
+
+# ============================================================================
+# CATALOG TABLES (Excel file metadata)
+# ============================================================================
+
+class FileCatalog(Base):
+    """
+    Catalog of Excel files found in base_data/ folder
+    """
+    __tablename__ = "file_catalog"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    file_path = Column(String(1000), nullable=False, unique=True, index=True)
+    file_name = Column(String(500), nullable=False)
+    file_size_mb = Column(Float)
+    last_modified_at = Column(DateTime(timezone=True))
+    
+    # Ingestion tracking
+    ingestion_status = Column(SQLEnum(IngestionStatus), default=IngestionStatus.PENDING)
+    ingestion_error = Column(Text, nullable=True)
+    ingestion_started_at = Column(DateTime(timezone=True), nullable=True)
+    ingestion_completed_at = Column(DateTime(timezone=True), nullable=True)
+    
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    sheets = relationship("SheetCatalog", back_populates="file", cascade="all, delete-orphan")
+
+
+class SheetCatalog(Base):
+    """
+    Catalog of individual sheets within Excel files
+    """
+    __tablename__ = "sheet_catalog"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    file_id = Column(Integer, ForeignKey("file_catalog.id", ondelete="CASCADE"), nullable=False)
+    sheet_name = Column(String(200), nullable=False)
+    
+    # Sheet dimensions
+    rows = Column(Integer)
+    columns = Column(Integer)
+    
+    # Profiling results
+    sheet_type = Column(SQLEnum(SheetType), default=SheetType.UNKNOWN)
+    profile_status = Column(SQLEnum(IngestionStatus), default=IngestionStatus.PENDING)
+    column_metadata = Column(JSON, nullable=True)  # {col_name: data_type, ...}
+    detected_patterns = Column(JSON, nullable=True)  # Pattern detection results
+    
+    # Processing
+    processing_error = Column(Text, nullable=True)
+    processed_at = Column(DateTime(timezone=True), nullable=True)
+    
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    file = relationship("FileCatalog", back_populates="sheets")
+
+
+# ============================================================================
+# DIMENSION TABLES
+# ============================================================================
+
+class DimEntity(Base):
+    """
+    Dimension table for business entities (departments, products, regions, etc.)
+    """
+    __tablename__ = "dim_entity"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(100), unique=True, nullable=False, index=True)
+    name = Column(String(500), nullable=False)
+    entity_type = Column(String(100))  # e.g., "department", "product", "region"
+    parent_id = Column(Integer, ForeignKey("dim_entity.id"), nullable=True)
+    
+    # Hierarchy
+    level = Column(Integer, default=0)  # 0 = top level
+    path = Column(String(1000))  # /parent/child/grandchild
+    
+    # Metadata
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class DimTime(Base):
+    """
+    Time dimension table (pre-populated with dates)
+    """
+    __tablename__ = "dim_time"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    date = Column(Date, unique=True, nullable=False, index=True)
+    year = Column(Integer, nullable=False, index=True)
+    quarter = Column(Integer, nullable=False)
+    month = Column(Integer, nullable=False, index=True)
+    month_name = Column(String(20))  # "January", "February", etc.
+    day = Column(Integer, nullable=False)
+    day_of_week = Column(Integer)  # 1=Monday, 7=Sunday
+    day_name = Column(String(20))  # "Monday", "Tuesday", etc.
+    week_of_year = Column(Integer)
+    is_weekend = Column(Boolean)
+    
+    # Fiscal periods (if different from calendar)
+    fiscal_year = Column(Integer, nullable=True)
+    fiscal_quarter = Column(Integer, nullable=True)
+    fiscal_month = Column(Integer, nullable=True)
+
+
+# ============================================================================
+# FACT TABLES (Canonical data warehouse)
+# ============================================================================
+
+class LoadBatch(Base):
+    """
+    Track ETL batch loads
+    """
+    __tablename__ = "load_batch"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    batch_name = Column(String(200))
+    sheet_id = Column(Integer, ForeignKey("sheet_catalog.id"), nullable=True)
+    records_loaded = Column(Integer, default=0)
+    records_rejected = Column(Integer, default=0)
+    load_status = Column(SQLEnum(LoadStatus), default=LoadStatus.DRAFT)
+    
+    started_at = Column(DateTime(timezone=True), server_default=func.now())
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class FactFinanceKPI(Base):
+    """
+    Fact table for financial KPIs
+    
+    Examples:
+    - Revenue, Cost, Profit by entity/month
+    - Budget vs Actual comparisons
+    - Forecasts
+    """
+    __tablename__ = "fact_finance_kpi"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    
+    # Dimensions
+    entity = Column(String(200), index=True)  # Department, product, region
+    kpi_name = Column(String(200), nullable=False, index=True)  # "Revenue", "Cost", etc.
+    scenario = Column(String(100), index=True)  # "Actual", "Budget", "Forecast"
+    
+    # Time
+    year = Column(Integer, nullable=False, index=True)
+    month = Column(Integer, nullable=False, index=True)  # 1-12
+    date_id = Column(Integer, ForeignKey("dim_time.id"), nullable=True)
+    
+    # Value
+    value = Column(Numeric(20, 2), nullable=False)  # High precision for financials
+    currency = Column(String(3), default="USD")  # ISO currency code
+    
+    # Lineage (track data source)
+    source_file_id = Column(Integer, ForeignKey("file_catalog.id"))
+    source_sheet_id = Column(Integer, ForeignKey("sheet_catalog.id"))
+    load_batch_id = Column(Integer, ForeignKey("load_batch.id"))
+    
+    # Quality
+    load_status = Column(SQLEnum(LoadStatus), default=LoadStatus.DRAFT)
+    validation_errors = Column(JSON, nullable=True)  # List of QA issues
+    
+    # Metadata
+    last_updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    
+    # Indexes for common queries
+    __table_args__ = (
+        # Unique constraint to prevent duplicates
+        # (entity, kpi_name, scenario, year, month, load_batch_id),
+    )
+
+
+class FactOpsKPI(Base):
+    """
+    Fact table for operational KPIs
+    
+    Examples:
+    - Volume, throughput, capacity
+    - Order counts, shipments
+    - Customer metrics
+    """
+    __tablename__ = "fact_ops_kpi"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    
+    # Dimensions
+    entity = Column(String(200), index=True)
+    kpi_name = Column(String(200), nullable=False, index=True)
+    scenario = Column(String(100), index=True)
+    
+    # Time
+    year = Column(Integer, nullable=False, index=True)
+    month = Column(Integer, nullable=False, index=True)
+    date_id = Column(Integer, ForeignKey("dim_time.id"), nullable=True)
+    
+    # Value
+    value = Column(Numeric(20, 2), nullable=False)
+    unit = Column(String(50))  # "units", "hours", "count", etc.
+    
+    # Lineage
+    source_file_id = Column(Integer, ForeignKey("file_catalog.id"))
+    source_sheet_id = Column(Integer, ForeignKey("sheet_catalog.id"))
+    load_batch_id = Column(Integer, ForeignKey("load_batch.id"))
+    
+    # Quality
+    load_status = Column(SQLEnum(LoadStatus), default=LoadStatus.DRAFT)
+    validation_errors = Column(JSON, nullable=True)
+    
+    # Metadata
+    last_updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class FactHRKPI(Base):
+    """
+    Fact table for HR KPIs
+    
+    Examples:
+    - Headcount by department
+    - Hires, attrition, turnover
+    - Compensation metrics
+    """
+    __tablename__ = "fact_hr_kpi"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    
+    # Dimensions
+    entity = Column(String(200), index=True)  # Department, location
+    kpi_name = Column(String(200), nullable=False, index=True)  # "Headcount", "Attrition", etc.
+    scenario = Column(String(100), index=True)
+    
+    # Time
+    year = Column(Integer, nullable=False, index=True)
+    month = Column(Integer, nullable=False, index=True)
+    date_id = Column(Integer, ForeignKey("dim_time.id"), nullable=True)
+    
+    # Value
+    value = Column(Numeric(20, 2), nullable=False)
+    unit = Column(String(50))  # "employees", "percentage", etc.
+    
+    # Lineage
+    source_file_id = Column(Integer, ForeignKey("file_catalog.id"))
+    source_sheet_id = Column(Integer, ForeignKey("sheet_catalog.id"))
+    load_batch_id = Column(Integer, ForeignKey("load_batch.id"))
+    
+    # Quality
+    load_status = Column(SQLEnum(LoadStatus), default=LoadStatus.DRAFT)
+    validation_errors = Column(JSON, nullable=True)
+    
+    # Metadata
+    last_updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+# ============================================================================
+# LEGACY MODELS (keeping for backward compatibility)
+# ============================================================================
 
 class ExcelFile(Base):
     """
-    Catalog of ingested Excel files
+    Legacy: Catalog of uploaded Excel files (from API uploads)
+    Use FileCatalog for scanned files instead
     """
     __tablename__ = "excel_files"
     
@@ -24,7 +320,7 @@ class ExcelFile(Base):
     num_sheets = Column(Integer)
     total_rows = Column(Integer)
     total_columns = Column(Integer)
-    schema_fingerprint = Column(String(64))  # Hash of structure
+    schema_fingerprint = Column(String(64))
     
     # Processing status
     is_processed = Column(Boolean, default=False)
@@ -32,8 +328,6 @@ class ExcelFile(Base):
     
     # Metadata as JSON
     metadata = Column(JSON, nullable=True)
-    
-    # TODO: Add relationships to sheets, canonical tables
 
 
 class MetricDefinition(Base):
@@ -47,24 +341,22 @@ class MetricDefinition(Base):
     
     # Natural language
     description = Column(Text, nullable=False)
-    aliases = Column(JSON, nullable=True)  # List of alternative names
+    aliases = Column(JSON, nullable=True)
     
     # SQL query template
     sql_template = Column(Text, nullable=False)
     
     # Metadata
-    category = Column(String(100))  # e.g., "Sales", "Finance", "Operations"
-    unit = Column(String(50))  # e.g., "USD", "units", "percentage"
-    aggregation = Column(String(50))  # e.g., "sum", "avg", "count"
+    category = Column(String(100))
+    unit = Column(String(50))
+    aggregation = Column(String(50))
     
     # Dependencies
-    depends_on_tables = Column(JSON, nullable=True)  # List of table names
-    depends_on_metrics = Column(JSON, nullable=True)  # List of other metrics
+    depends_on_tables = Column(JSON, nullable=True)
+    depends_on_metrics = Column(JSON, nullable=True)
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    
-    # TODO: Add relationships to query plans
 
 
 class QueryPlan(Base):
@@ -77,10 +369,10 @@ class QueryPlan(Base):
     
     # Question
     question = Column(Text, nullable=False)
-    intent = Column(String(200))  # Classified intent
+    intent = Column(String(200))
     
     # Identified metrics
-    metrics = Column(JSON, nullable=True)  # List of metric IDs or names
+    metrics = Column(JSON, nullable=True)
     
     # Generated SQL
     sql_query = Column(Text, nullable=False)
@@ -108,29 +400,20 @@ class ProactiveInsight(Base):
     # Insight content
     title = Column(String(200), nullable=False)
     description = Column(Text, nullable=False)
-    category = Column(String(100))  # e.g., "risk", "opportunity", "trend"
+    category = Column(String(100))
     
     # Supporting data
     metric_value = Column(Float, nullable=True)
     metric_change_pct = Column(Float, nullable=True)
-    confidence_score = Column(Float, nullable=True)  # 0.0 to 1.0
+    confidence_score = Column(Float, nullable=True)
     
     # Recommendation
     recommended_action = Column(Text, nullable=True)
     
     # Metadata
-    data_sources = Column(JSON, nullable=True)  # List of tables/files used
+    data_sources = Column(JSON, nullable=True)
     generated_at = Column(DateTime(timezone=True), server_default=func.now())
     is_active = Column(Boolean, default=True)
     
     # Display priority (1 = highest)
     priority = Column(Integer, default=5)
-    
-    # TODO: Add user_id for multi-user support
-
-
-# TODO: Add more models as needed:
-# - ExcelSheet (individual sheets within files)
-# - CanonicalTable (normalized data)
-# - SessionMemory (conversation history)
-# - RagDocument (embedded documents)

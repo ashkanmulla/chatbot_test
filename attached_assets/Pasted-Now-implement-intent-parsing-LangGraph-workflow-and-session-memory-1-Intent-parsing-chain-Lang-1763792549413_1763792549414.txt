@@ -1,0 +1,180 @@
+Now implement intent parsing, LangGraph workflow, and session memory.
+
+1. Intent parsing chain (LangChain)
+
+In llm/chains.py:
+
+Create a chain that takes a user question and produces a QueryIntent (pydantic model):
+
+Fields:
+
+intent_type: "numeric_kpi" | "definition" | "documentation" | "search" | "mixed"
+
+entity_names: List[str]
+
+metric_keywords: List[str]
+
+time_range: Dict (e.g. { "type": "ytd", "year": 2024 })
+
+comparison: e.g. "vs_budget", "vs_last_year", "none"
+
+needs_web_search: bool
+
+needs_rag: bool
+
+Use get_reasoning_llm() and LangChain structured output with examples. Strictly instruct:
+
+Do NOT invent numeric values.
+
+Only extract structure.
+
+Always return valid JSON.
+
+2. Metric resolution
+
+In semantic/query_plans.py:
+
+Implement:
+
+def resolve_metrics(intent: QueryIntent) -> list[ResolvedMetric]
+
+
+Where ResolvedMetric includes:
+
+a MetricDefinition
+
+entity filters
+
+time filters (year/month range)
+
+comparison info.
+
+Map metric_keywords → MetricDefinition via search.
+
+If you cannot resolve, return a clear error status.
+
+3. LangGraph workflow
+
+In llm/graph.py:
+
+Build a LangGraph DAG with nodes:
+
+parse_intent_node → uses intent chain.
+
+resolve_metric_node → uses resolve_metrics.
+
+decide_tool_node:
+
+If numeric_kpi:
+
+Use sql_tool.
+
+If needs_rag:
+
+Use rag_tool.
+
+If needs_web_search:
+
+Use web_search_tool.
+
+Combine decisions for mixed intent.
+
+combine_results_node:
+
+Merge numeric results + passages (RAG/web).
+
+final_answer_node:
+
+Use reasoning LLM to:
+
+Explain numbers and context
+
+NOT invent numeric values.
+
+Keep LangGraph state containing:
+
+session_id
+
+conversation history (refs)
+
+intent
+
+metrics used
+
+SQL statements
+
+numeric results
+
+retrieved docs.
+
+4. Session memory
+
+DB tables:
+
+chat_sessions:
+
+id
+
+user_id
+
+created_at
+
+last_active_at
+
+chat_messages:
+
+id
+
+session_id
+
+role (user/assistant/system)
+
+content
+
+timestamp
+
+Implement helper functions to:
+
+Create/get session.
+
+Store messages.
+
+Load last N messages to feed as context.
+
+Connect this with LangGraph state so each chat turn includes a limited conversation history.
+
+5. Reactive chat API (non-streaming first)
+
+In api/chat_routes.py:
+
+Implement POST /chat/query with body:
+
+{
+  "question": "string",
+  "session_id": "optional"
+}
+
+
+Flow:
+
+Resolve/create session_id.
+
+Run LangGraph once:
+
+parse intent
+
+resolve metric
+
+call tools
+
+generate final answer text.
+
+Save user + assistant messages in chat_messages.
+
+Return JSON:
+
+text_answer
+
+numeric_result (if any)
+
+debug (intent, metrics, used sql, etc.)

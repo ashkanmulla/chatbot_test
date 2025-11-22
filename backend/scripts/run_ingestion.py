@@ -73,8 +73,8 @@ def load_data(db, year_hint=None):
     from app.ingestion.excel_catalog import ExcelCatalog
     catalog = ExcelCatalog()
     
-    # Get all profiled sheets
-    sheets = catalog.get_pending_sheets(db)
+    # Get all profiled sheets (status = COMPLETED, ready for ETL)
+    sheets = catalog.get_profiled_sheets(db)
     transformer = CanonicalTransformer(db)
     
     total_rows = 0

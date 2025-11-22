@@ -140,8 +140,21 @@ class ExcelCatalog:
     
     def get_pending_sheets(self, db: Session) -> List[SheetCatalog]:
         """
-        Get all sheets that need profiling
+        Get all sheets that need profiling (status = PENDING)
         """
         return db.query(SheetCatalog).filter(
             SheetCatalog.profile_status == IngestionStatus.PENDING
+        ).all()
+    
+    def get_profiled_sheets(self, db: Session) -> List[SheetCatalog]:
+        """
+        Get all sheets that have been profiled and are ready for ETL
+        
+        Criteria:
+        - profile_status = COMPLETED (profiling done)
+        - processed_at IS NULL (not yet loaded into canonical tables)
+        """
+        return db.query(SheetCatalog).filter(
+            SheetCatalog.profile_status == IngestionStatus.COMPLETED,
+            SheetCatalog.processed_at == None
         ).all()

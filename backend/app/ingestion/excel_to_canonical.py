@@ -7,6 +7,7 @@ import pandas as pd
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
 import calendar
 
 from app.db.models import (
@@ -96,8 +97,8 @@ class CanonicalTransformer:
             batch.records_loaded = rows_loaded
             batch.completed_at = datetime.now()
             
-            # 7. Update sheet status
-            sheet_record.profile_status = IngestionStatus.COMPLETED
+            # 7. Mark sheet as processed (don't change profile_status - keep it as COMPLETED from profiling)
+            # Track that ETL has been done via processed_at timestamp
             sheet_record.processed_at = datetime.now()
             
             self.db.commit()
@@ -107,7 +108,7 @@ class CanonicalTransformer:
             
         except Exception as e:
             self.db.rollback()
-            sheet_record.profile_status = IngestionStatus.FAILED
+            # Mark as failed but DON'T set processed_at (allows retry)
             sheet_record.processing_error = str(e)
             self.db.commit()
             print(f"❌ Error loading {sheet_record.sheet_name}: {str(e)}")
@@ -132,12 +133,50 @@ class CanonicalTransformer:
                    | Revenue | Sales | 100 | 105 | 110 |
             
             Output: 3 rows in fact_finance_kpi:
-                {kpi_name: "Revenue", entity: "Sales", month: 1, value: 100}
-                {kpi_name: "Revenue", entity: "Sales", month: 2, value: 105}
-                {kpi_name: "Revenue", entity: "Sales", month: 3, value: 110}
+                {kpi_name: "Revenue", entity: "Sales", year: 2024, month: 1, value: 100}
+                {kpi_name: "Revenue", entity: "Sales", year: 2024, month: 2, value: 105}
+                {kpi_name: "Revenue", entity: "Sales", year: 2024, month: 3, value: 110}
         """
         rows_loaded = 0
-        year = year_hint or datetime.now().year
+        
+        # Derive year from DataFrame or use year_hint (required for pivot sheets)
+        df_columns = df.columns.tolist()
+        year = None
+        
+        # Try to find a year column (flexible matching)
+        if len(df) > 0:
+            year_col_name = None
+            year_patterns = ['year', 'fiscal year', 'fy', 'yr', 'periodo']  # Support multiple languages/formats
+            
+            for col in df_columns:
+                col_lower = col.lower().strip()
+                # Check exact match
+                if col_lower in year_patterns:
+                    year_col_name = col
+                    break
+                # Check if column starts with year pattern
+                for pattern in year_patterns:
+                    if col_lower.startswith(pattern):
+                        year_col_name = col
+                        break
+                if year_col_name:
+                    break
+            
+            if year_col_name and year_col_name in df_columns:
+                # Extract year from first row
+                year_val = df[year_col_name].iloc[0]
+                if not pd.isna(year_val):
+                    try:
+                        year = int(year_val)
+                    except (ValueError, TypeError):
+                        pass
+        
+        # Fall back to year_hint if year column not found or invalid
+        if not year:
+            year = year_hint or datetime.now().year
+        
+        if not year:
+            raise ValueError("Year is required for pivot sheets. Use --year flag or add a Year column.")
         
         # Find actual month columns in DataFrame
         df_columns = df.columns.tolist()
@@ -161,8 +200,9 @@ class CanonicalTransformer:
                     if pd.isna(value) or value == '':
                         continue
                     
+                    # Convert to Decimal with proper precision (Numeric(20,2) requires 2 decimal places)
                     try:
-                        value_numeric = float(value)
+                        value_decimal = self._to_decimal(value)
                     except (ValueError, TypeError):
                         continue
                     
@@ -173,7 +213,7 @@ class CanonicalTransformer:
                         scenario=str(scenario),
                         year=year,
                         month=month_num,
-                        value=value_numeric,
+                        value=value_decimal,
                         currency="USD",  # Default, could be from column
                         source_file_id=file_id,
                         source_sheet_id=sheet_id,
@@ -223,9 +263,9 @@ class CanonicalTransformer:
             scenario = self._get_column_value(row, "Scenario", df_columns) or "Actual"
             currency = self._get_column_value(row, "Currency", df_columns) or "USD"
             
-            # Convert value to numeric
+            # Convert value to Decimal with proper precision
             try:
-                value_numeric = float(value)
+                value_decimal = self._to_decimal(value)
             except (ValueError, TypeError):
                 continue
             
@@ -237,7 +277,7 @@ class CanonicalTransformer:
                     scenario=str(scenario),
                     year=year,
                     month=month,
-                    value=value_numeric,
+                    value=value_decimal,
                     currency=str(currency),
                     source_file_id=file_id,
                     source_sheet_id=sheet_id,
@@ -252,7 +292,7 @@ class CanonicalTransformer:
                     scenario=str(scenario),
                     year=year,
                     month=month,
-                    value=value_numeric,
+                    value=value_decimal,
                     unit=str(unit),
                     source_file_id=file_id,
                     source_sheet_id=sheet_id,
@@ -267,7 +307,7 @@ class CanonicalTransformer:
                     scenario=str(scenario),
                     year=year,
                     month=month,
-                    value=value_numeric,
+                    value=value_decimal,
                     unit=str(unit),
                     source_file_id=file_id,
                     source_sheet_id=sheet_id,
@@ -360,6 +400,80 @@ class CanonicalTransformer:
             
         except:
             return None, None
+    
+    def _to_decimal(self, value) -> Decimal:
+        """
+        Convert value to Decimal with proper precision for Numeric(20,2)
+        
+        This ensures:
+        - No precision loss from float → Decimal conversion
+        - Consistent 2 decimal places
+        - No SQLAlchemy InvalidOperation errors
+        
+        Args:
+            value: Numeric value (float, int, str, or Decimal)
+        
+        Returns:
+            Decimal quantized to 2 decimal places
+        
+        Raises:
+            ValueError: If value is not numeric or is NaN
+        """
+        if pd.isna(value):
+            raise ValueError("Cannot convert NaN to Decimal")
+        
+        # Reject non-numeric types (Timestamp, NaT, etc.)
+        if isinstance(value, (pd.Timestamp, datetime)):
+            raise ValueError(f"Cannot convert datetime/Timestamp to Decimal: {value}")
+        
+        # Convert to Decimal
+        if isinstance(value, Decimal):
+            decimal_value = value
+        elif isinstance(value, (int, float)):
+            # Convert to string first to avoid float precision issues
+            decimal_value = Decimal(str(value))
+        elif isinstance(value, str):
+            # Handle Excel number formats
+            try:
+                cleaned = value.strip()
+                
+                # Handle parentheses for negatives: (100) → -100
+                is_negative = False
+                if cleaned.startswith('(') and cleaned.endswith(')'):
+                    cleaned = cleaned[1:-1]
+                    is_negative = True
+                
+                # Handle percentages: 50% → 0.50
+                is_percentage = False
+                if cleaned.endswith('%'):
+                    cleaned = cleaned[:-1]
+                    is_percentage = True
+                
+                # Remove commas: 1,000.50 → 1000.50
+                cleaned = cleaned.replace(',', '')
+                
+                # Remove currency symbols
+                for symbol in ['$', '€', '£', '¥', 'AED', 'SAR']:
+                    cleaned = cleaned.replace(symbol, '')
+                
+                cleaned = cleaned.strip()
+                
+                # Convert to Decimal
+                decimal_value = Decimal(cleaned)
+                
+                # Apply transformations
+                if is_negative:
+                    decimal_value = -decimal_value
+                if is_percentage:
+                    decimal_value = decimal_value / 100
+                    
+            except Exception as e:
+                raise ValueError(f"Cannot convert string to Decimal: {value} ({str(e)})")
+        else:
+            raise ValueError(f"Cannot convert type {type(value)} to Decimal: {value}")
+        
+        # Quantize to 2 decimal places (matching Numeric(20,2) schema)
+        return decimal_value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
     
     def validate_data(
         self, 

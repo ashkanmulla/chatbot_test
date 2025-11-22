@@ -1,8 +1,8 @@
-# CEO Chatbot - Professional AI Chat Application
+# PulseAI Chatbot - Production-Ready Business Analytics AI
 
 ## Project Overview
 
-This is a professional AI chat application inspired by ChatGPT's interface, featuring advanced RAG capabilities using Ollama, FAISS vector database, and LangChain. CEO Chatbot provides intelligent business insights with support for document analysis, web search, and multi-format file ingestion.
+This is a production-ready AI analytics chatbot designed for the UAE market (Arabic/English support), featuring hybrid local+cloud models, strict database-only answers, and advanced RAG capabilities. PulseAI Chatbot provides zero-hallucination business insights with complete SQL traceability, handling 10k+ Excel files with messy data.
 
 ## Architecture
 

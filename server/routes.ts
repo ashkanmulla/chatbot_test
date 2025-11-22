@@ -42,11 +42,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true });
   });
 
-  // Get available models (Ollama only)
+  // Get available models (Hybrid: Local Ollama + Cloud APIs)
   app.get("/api/models", async (req, res) => {
     try {
       const models = [
-        // Ollama Models (Local - ALL numbers come from SQL only!)
+        // Local Ollama Models (Strict database-only answers!)
         {
           id: "llama3.2",
           name: "Llama 3.2 3B",
@@ -61,21 +61,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           provider: "ollama"
         },
         {
-          id: "mistral",
-          name: "Mistral 7B",
-          description: "Strong reasoning capabilities",
-          provider: "ollama"
-        },
-        {
-          id: "qwen2",
-          name: "Qwen 2 7B",
-          description: "Multilingual support (Arabic/English)",
-          provider: "ollama"
-        },
-        {
-          id: "phi3",
-          name: "Phi-3 3.8B",
-          description: "Compact, efficient model",
+          id: "gpt-oss-120b",
+          name: "GPT OSS 120B",
+          description: "Powerful open-source model for complex reasoning",
           provider: "ollama"
         },
         {
@@ -83,6 +71,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: "DeepSeek R1 8B",
           description: "Deep reasoning with visible steps",
           provider: "ollama"
+        },
+        
+        // Cloud API Models (Require API keys in .env)
+        {
+          id: "gpt-4.1",
+          name: "GPT-4.1",
+          description: "OpenAI's latest model - requires OPENAI_API_KEY",
+          provider: "openai",
+          requiresApiKey: true
+        },
+        {
+          id: "gemini-2.5-pro",
+          name: "Gemini 2.5 Pro",
+          description: "Google's powerful model - requires GEMINI_API_KEY",
+          provider: "gemini",
+          requiresApiKey: true
         }
       ];
       

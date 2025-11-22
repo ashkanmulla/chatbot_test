@@ -70,8 +70,8 @@ export default function Sidebar({
         <div className="p-2 space-y-1">
           <div className="flex items-center justify-between px-2 py-1">
             <div className="flex items-center gap-2">
-              <img src={logoImage} alt="CEO Chatbot" className="w-8 h-8 rounded-lg" />
-              <span className="text-lg font-semibold text-sidebar-foreground">CEO Chatbot</span>
+              <img src={logoImage} alt="PulseAI Chatbot" className="w-8 h-8 rounded-lg" />
+              <span className="text-lg font-semibold text-sidebar-foreground">PulseAI</span>
             </div>
             <Button
               variant="ghost"

@@ -139,10 +139,93 @@ catalog.add_metric(
 
 ### 2. Process Excel Files
 
+The ingestion pipeline transforms messy Excel files into a clean canonical database.
+
+#### Setup Base Data Folder
+
 ```bash
-# Place files in data/uploads/excel/
-python scripts/run_ingestion.py
+# Create base data directory
+mkdir -p data/base_data
+
+# Place Excel files in data/base_data/ (supports nested folders)
+# Example structure:
+#   data/base_data/
+#   ├── finance/
+#   │   ├── revenue_2024.xlsx
+#   │   └── costs_2024.xlsx
+#   ├── operations/
+#   │   └── volume_metrics.xlsx
+#   └── hr/
+#       └── headcount.xlsx
 ```
+
+#### Run Ingestion Pipeline
+
+```bash
+# Run complete pipeline (scan → profile → load → QA)
+python backend/scripts/run_ingestion.py --step all
+
+# Or run individual steps:
+python backend/scripts/run_ingestion.py --step scan      # Catalog files
+python backend/scripts/run_ingestion.py --step profile   # Detect sheet types
+python backend/scripts/run_ingestion.py --step load      # Transform to canonical
+python backend/scripts/run_ingestion.py --step qa        # Run QA checks
+
+# Initialize database schema first (if needed)
+python backend/scripts/run_ingestion.py --init-db --step all
+
+# Specify year for sheets without explicit dates
+python backend/scripts/run_ingestion.py --year 2024
+```
+
+#### Supported Sheet Types
+
+The profiler automatically detects:
+
+**1. Finance Monthly Pivot** (`FINANCE_MONTHLY_PIVOT`)
+```
+| KPI     | Scenario | Entity | Jan    | Feb    | Mar    | ... |
+|---------|----------|--------|--------|--------|--------|-----|
+| Revenue | Actual   | Sales  | 100000 | 105000 | 110000 | ... |
+```
+
+**2. Finance Transactional** (`FINANCE_TRANSACTIONAL`)
+```
+| Date       | Entity | KPI     | Scenario | Value  | Currency |
+|------------|--------|---------|----------|--------|----------|
+| 2024-01-15 | Sales  | Revenue | Actual   | 100000 | USD      |
+```
+
+**3. HR Headcount** (`HR_HEADCOUNT`)
+```
+| Department | Month      | Headcount | FTE  |
+|------------|------------|-----------|------|
+| Sales      | 2024-01-01 | 50        | 48.5 |
+```
+
+**4. Operations Volume** (`OPS_VOLUME`)
+```
+| Location  | KPI    | Month      | Volume | Unit  |
+|-----------|--------|------------|--------|-------|
+| Warehouse | Orders | 2024-01-01 | 5000   | count |
+```
+
+#### Canonical Schema
+
+All data is loaded into:
+- **`fact_finance_kpi`**: Financial metrics (revenue, cost, profit)
+- **`fact_ops_kpi`**: Operational metrics (volume, throughput, capacity)
+- **`fact_hr_kpi`**: HR metrics (headcount, attrition, turnover)
+- **`dim_entity`**: Business entities (departments, products, regions)
+- **`dim_time`**: Time dimension (dates, months, quarters)
+
+#### Data Quality
+
+Every load includes:
+- **Lineage tracking**: Links back to source file/sheet
+- **Batch tracking**: Groups records by load batch
+- **QA validation**: Checks for missing months, duplicates, negative values
+- **Load status**: DRAFT → VALIDATED workflow
 
 ### 3. Rebuild Insights
 

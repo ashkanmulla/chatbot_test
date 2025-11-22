@@ -1,0 +1,175 @@
+Now design the overall backend architecture for a CEO analytics chatbot, with these key goals:
+
+1. Business goals
+
+Data sources:
+
+10k+ Excel files, each with 10+ sheets (different structures).
+
+In future, a large SQL database (e.g. 50k tables, different schemas) with similar data.
+
+The chatbot must:
+
+Answer reactive questions from the CEO with:
+
+Exact numbers (no hallucination)
+
+Explanation + reasoning trace
+
+Streaming responses
+
+Provide proactive insights on home screen:
+
+Under “Good morning”, show Top 6 insights (cards).
+
+Must support:
+
+RAG (documents, definitions)
+
+Web search (optional, for general info)
+
+Session memory (per CEO / session)
+
+Recommendations (risks / opportunities / possible actions).
+
+All LLM work must run via Ollama only.
+
+2. Tech stack & libraries
+
+Use:
+
+Python 3.11+
+
+FastAPI for backend HTTP API
+
+SQLAlchemy for DB access
+
+PostgreSQL as primary warehouse (optionally DuckDB for local; keep configurable)
+
+LangChain for:
+
+LLM interfaces (Ollama)
+
+Tools (SQL, RAG, web search)
+
+LangGraph for:
+
+Multi-step workflow: intent → metric → SQL → DB → result → recommendations
+
+Vector store for RAG:
+
+Chroma or PGVector (keep this configurable)
+
+Ollama:
+
+Reasoning model: configurable (e.g. deepseek-r1:8b or llama3.1:8b)
+
+SQL model: e.g. sqlcoder / duckdb-nsql (configurable)
+
+Embedding model: e.g. mxbai-embed-large or bge-m3 (configurable)
+
+3. Backend folder structure
+
+Create a backend/ folder like:
+
+backend/
+
+app/
+
+main.py – FastAPI entrypoint
+
+config.py – env-based settings
+
+db/
+
+connection.py
+
+models.py
+
+schemas.py
+
+migrations/ (if you add Alembic)
+
+ingestion/
+
+excel_catalog.py
+
+excel_profile.py
+
+excel_mappings.py
+
+excel_to_canonical.py
+
+semantic/
+
+metric_catalog.py
+
+query_plans.py
+
+llm/
+
+ollama_client.py
+
+chains.py (LangChain chains)
+
+graph.py (LangGraph workflow)
+
+tools/
+
+sql_tool.py
+
+rag_tool.py
+
+web_search_tool.py
+
+memory_tool.py (if you encapsulate memory)
+
+qa/
+
+validators.py
+
+proactive/
+
+insight_engine.py
+
+insight_formatter.py
+
+api/
+
+chat_routes.py
+
+insight_routes.py
+
+admin_routes.py
+
+scripts/
+
+run_ingestion.py
+
+rebuild_insights.py
+
+requirements.txt or pyproject.toml
+
+Dockerfile
+
+README_backend.md
+
+4. First implementation step
+
+Create this folder structure and empty modules with clear TODO comments.
+
+Implement app/main.py with:
+
+FastAPI app
+
+/health endpoint.
+
+Add requirements.txt / pyproject.toml with all necessary libs (FastAPI, Uvicorn, SQLAlchemy, LangChain, LangGraph, Ollama integration, Chroma/PGVector, python-dotenv, etc.).
+
+Add a basic config.py using Pydantic Settings for env vars.
+
+Then stop and:
+
+Show the file tree.
+
+Briefly summarize what each main folder will do.

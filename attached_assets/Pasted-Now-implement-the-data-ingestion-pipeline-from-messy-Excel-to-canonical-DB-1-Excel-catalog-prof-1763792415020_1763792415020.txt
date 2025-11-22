@@ -1,0 +1,173 @@
+Now implement the data ingestion pipeline from messy Excel to canonical DB.
+
+1. Excel catalog & profiling
+
+In ingestion/excel_catalog.py:
+
+Implement functions to:
+
+Scan a base folder base_data/ (path from env).
+
+Find all .xlsx files recursively.
+
+Insert/update records into file_catalog table:
+
+id, file_path, file_name, last_modified_at, ingestion_status.
+
+For each sheet, insert into sheet_catalog:
+
+id, file_id, sheet_name, rows, columns, sheet_type, profile_status.
+
+In ingestion/excel_profile.py:
+
+Implement sheet profiling:
+
+Read first 50–100 rows.
+
+Infer column names and types (numeric/text/date).
+
+Detect:
+
+Monthly pivot sheets: month column names like Jan, Feb, Mar…
+
+Transactional sheets: columns like Date, Entity, KPI, Value.
+
+Assign sheet_type from an enum:
+
+FINANCE_MONTHLY_PIVOT
+
+FINANCE_TRANSACTIONAL
+
+HR_HEADCOUNT
+
+OPS_VOLUME
+
+UNKNOWN
+
+Update sheet_catalog.
+
+Add clear comments + 1–2 examples for pattern detection.
+
+2. Canonical schema design
+
+In db/models.py, define:
+
+FactFinanceKPI:
+
+id
+
+entity
+
+kpi_name
+
+scenario (Actual/Budget/Forecast)
+
+year
+
+month
+
+value (Decimal/Float)
+
+currency
+
+source_file_id, source_sheet_id
+
+load_batch_id
+
+load_status (DRAFT/VALIDATED)
+
+last_updated_at
+
+FactOpsKPI, FactHRKPI – same idea, leave some generic fields.
+
+DimEntity (id, code, name, parent_id).
+
+DimTime (id, date, year, month, quarter).
+
+Use SQLAlchemy models; use migrations or create_all (document choice in README).
+
+3. Mapping configurations
+
+In ingestion/excel_mappings.py:
+
+Create configuration objects for each sheet_type, e.g.:
+
+For FINANCE_MONTHLY_PIVOT:
+
+Expected cols: KPI, Scenario, Entity, Jan, Feb, …, Dec.
+
+Mapping:
+
+KPI → kpi_name
+
+Scenario → scenario
+
+Entity → entity
+
+Month columns → 12 rows in FactFinanceKPI with:
+
+month = 1..12
+
+value = cell value
+
+For FINANCE_TRANSACTIONAL:
+
+Example expected cols: Date, Entity, KPI, Scenario, Value, Currency.
+
+Store these mappings as Python dicts / dataclasses, with comments.
+
+4. ETL: sheet → canonical
+
+In ingestion/excel_to_canonical.py:
+
+Implement:
+
+def load_sheet_to_canonical(sheet_id: int, year_hint: Optional[int] = None) -> None:
+    ...
+
+
+Steps:
+
+Fetch sheet_catalog row.
+
+Use sheet_type to pick mapping config.
+
+Read sheet with pandas or openpyxl.
+
+Transform rows into canonical records (FactFinanceKPI / Ops / HR).
+
+Insert in one transaction using new load_batch_id.
+
+Set load_status = 'DRAFT' for new fact rows.
+
+Update ingestion_status and profile_status.
+
+In scripts/run_ingestion.py:
+
+Implement CLI:
+
+Scan + profile + load.
+
+Print stats:
+
+total files, sheets
+
+rows loaded per fact table.
+
+5. Basic QA hooks
+
+In qa/validators.py:
+
+Define simple validation functions:
+
+check_missing_months(entity, year, kpi_name)
+
+check_duplicate_rows(entity, year, month, kpi_name, scenario)
+
+Call them at the end of ETL for warnings (log them).
+
+Update README_backend.md with:
+
+How to run ingestion CLI.
+
+How to configure base_data/.

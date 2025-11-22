@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 import uvicorn
 
 from app.config import settings
-from app.api import chat_routes, insight_routes, admin_routes
+from app.api import chat_routes, insight_routes, admin_routes, voice_routes, proactive_routes
 
 
 @asynccontextmanager
@@ -79,6 +79,8 @@ async def root():
 app.include_router(chat_routes.router, prefix="/api/chat", tags=["Chat"])
 app.include_router(insight_routes.router, prefix="/home", tags=["Home Insights"])
 app.include_router(admin_routes.router, prefix="/api/admin", tags=["Admin"])
+app.include_router(voice_routes.router)  # Voice transcription
+app.include_router(proactive_routes.router)  # Proactive questions
 
 
 if __name__ == "__main__":

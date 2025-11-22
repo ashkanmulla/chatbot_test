@@ -36,14 +36,22 @@ class Settings(BaseSettings):
     OLLAMA_SQL_MODEL: str = "sqlcoder"
     OLLAMA_EMBEDDING_MODEL: str = "mxbai-embed-large"
     
+    # OpenAI Configuration (for GPT models)
+    OPENAI_API_KEY: Optional[str] = None  # Set via environment variable
+    OPENAI_BASE_URL: str = "https://api.openai.com/v1"
+    
     # Model options (for frontend dropdown)
     AVAILABLE_MODELS: List[str] = [
+        # Ollama Models (Local)
         "llama3.2:3b",       # Meta's latest small model
         "llama3.1:8b",       # State-of-the-art from Meta
         "mistral:7b",        # High-performing general model
         "qwen2:7b",          # Qwen 2 - General purpose model
         "phi3:3.8b",         # Microsoft Phi-3
-        "deepseek-r1:8b"     # DeepSeek R1 for reasoning
+        "deepseek-r1:8b",    # DeepSeek R1 for reasoning
+        # OpenAI Models (GPT OSS)
+        "gpt-4o",            # GPT-4o - Most capable
+        "gpt-4o-mini"        # GPT-4o Mini - Faster, cheaper
     ]
     
     # LLM Parameters

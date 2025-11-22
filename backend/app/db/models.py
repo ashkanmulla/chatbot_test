@@ -333,28 +333,50 @@ class ExcelFile(Base):
 class MetricDefinition(Base):
     """
     Semantic layer: Business metrics and their definitions
+    
+    Example:
+        metric_name: "Net_Profit_YTD"
+        business_name: "Net Profit (Year-to-Date)"
+        business_definition: "Total revenue minus total costs for current year to date"
+        sql_expression: "SUM(CASE WHEN kpi_name = 'Revenue' THEN value ELSE -value END)"
+        filters_json: {"scenario": "Actual", "year": 2024}
+        grain: "monthly"
     """
     __tablename__ = "metric_definitions"
     
     id = Column(Integer, primary_key=True, index=True)
+    
+    # Technical name (used in queries)
     metric_name = Column(String(200), unique=True, nullable=False, index=True)
     
-    # Natural language
-    description = Column(Text, nullable=False)
-    aliases = Column(JSON, nullable=True)
+    # Business-friendly naming
+    business_name = Column(String(300), nullable=False)  # Display name
+    business_definition = Column(Text, nullable=False)   # What it means
     
-    # SQL query template
-    sql_template = Column(Text, nullable=False)
+    # SQL generation
+    sql_expression = Column(Text, nullable=False)  # Aggregation expression
+    filters_json = Column(JSON, nullable=True)     # Default filters
+    
+    # Time grain
+    grain = Column(String(50), default="monthly")  # "monthly", "quarterly", "yearly", "daily"
     
     # Metadata
-    category = Column(String(100))
-    unit = Column(String(50))
-    aggregation = Column(String(50))
+    category = Column(String(100))  # "Finance", "Operations", "HR"
+    unit = Column(String(50))       # "USD", "employees", "units"
+    owner = Column(String(200))     # Responsible person/team
     
-    # Dependencies
-    depends_on_tables = Column(JSON, nullable=True)
-    depends_on_metrics = Column(JSON, nullable=True)
+    # Status
+    is_active = Column(Boolean, default=True)
     
+    # Legacy fields (for backward compatibility)
+    description = Column(Text, nullable=True)    # Same as business_definition
+    aliases = Column(JSON, nullable=True)        # Alternative names
+    sql_template = Column(Text, nullable=True)   # Full SQL template
+    aggregation = Column(String(50), nullable=True)  # "sum", "avg", "count"
+    depends_on_tables = Column(JSON, nullable=True)  # Table dependencies
+    depends_on_metrics = Column(JSON, nullable=True) # Metric dependencies
+    
+    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -417,3 +439,47 @@ class ProactiveInsight(Base):
     
     # Display priority (1 = highest)
     priority = Column(Integer, default=5)
+
+
+# ============================================================================
+# CHAT SESSION MEMORY
+# ============================================================================
+
+class ChatSession(Base):
+    """
+    Chat sessions for conversation history tracking
+    """
+    __tablename__ = "chat_sessions"
+    
+    id = Column(String(100), primary_key=True, index=True)  # UUID or generated ID
+    user_id = Column(String(100), index=True, nullable=True)
+    
+    # Metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    last_active_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    
+    # Relationships
+    messages = relationship("ChatMessage", back_populates="session", cascade="all, delete-orphan")
+
+
+class ChatMessage(Base):
+    """
+    Individual messages within a chat session
+    """
+    __tablename__ = "chat_messages"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(String(100), ForeignKey("chat_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
+    
+    # Message content
+    role = Column(String(20), nullable=False)  # "user", "assistant", "system"
+    content = Column(Text, nullable=False)
+    
+    # Metadata (optional debug info)
+    metadata = Column(JSON, nullable=True)  # Intent, metrics used, SQL executed, etc.
+    
+    # Timestamp
+    timestamp = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Relationships
+    session = relationship("ChatSession", back_populates="messages")

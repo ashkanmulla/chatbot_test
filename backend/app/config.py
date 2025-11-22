@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     PROACTIVE_INSIGHTS_COUNT: int = 6
     INSIGHT_REFRESH_INTERVAL_HOURS: int = 24
     
+    # Web Search
+    ENABLE_WEB_SEARCH: bool = False  # Toggle web search feature
+    
     # Security
     SECRET_KEY: str = "your-secret-key-here-change-in-production"
     

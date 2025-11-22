@@ -191,7 +191,12 @@ export default function ChatInterface() {
                 const data = JSON.parse(line.slice(6));
                 
                 if (data.reasoning) {
-                  setReasoningSteps((prev) => [...prev, data.reasoning]);
+                  // Preserve full structured event data for ThinkingIndicator
+                  const reasoningText = typeof data.reasoning === 'string' 
+                    ? data.reasoning 
+                    : JSON.stringify(data);
+                  
+                  setReasoningSteps((prev) => [...prev, reasoningText]);
                   setIsThinking(true);
                   continue;
                 }

@@ -297,8 +297,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           try {
             const jsonData = JSON.parse(line);
             if (jsonData.reasoning) {
-              // Forward reasoning event
-              res.write(`data: ${JSON.stringify({ reasoning: jsonData.reasoning })}\n\n`);
+              // Forward complete reasoning event with ALL metadata (step_type, query, tables, etc.)
+              res.write(`data: ${JSON.stringify(jsonData)}\n\n`);
             } else if (jsonData.response || jsonData.chunk || jsonData.message) {
               // Extract actual content from Ollama or handler response
               const content = jsonData.response || jsonData.chunk || jsonData.message;

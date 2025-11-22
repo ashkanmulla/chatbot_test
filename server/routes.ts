@@ -42,59 +42,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true });
   });
 
-  // Get available models (including GPT OSS)
+  // Get available models (Ollama only)
   app.get("/api/models", async (req, res) => {
     try {
       const models = [
-        // Ollama Models (Local)
+        // Ollama Models (Local - ALL numbers come from SQL only!)
         {
-          id: "llama3.2:3b",
-          name: "Llama 3.2",
-          description: "Meta's latest small model",
+          id: "llama3.2",
+          name: "Llama 3.2 3B",
+          description: "Fast, accurate for business queries",
+          provider: "ollama",
+          recommended: true
+        },
+        {
+          id: "llama3.1",
+          name: "Llama 3.1 8B",
+          description: "Balanced performance & accuracy",
           provider: "ollama"
         },
         {
-          id: "llama3.1:8b",
-          name: "Llama 3.1",
-          description: "State-of-the-art from Meta",
+          id: "mistral",
+          name: "Mistral 7B",
+          description: "Strong reasoning capabilities",
           provider: "ollama"
         },
         {
-          id: "mistral:7b",
-          name: "Mistral",
-          description: "High-performing general model",
+          id: "qwen2",
+          name: "Qwen 2 7B",
+          description: "Multilingual support (Arabic/English)",
           provider: "ollama"
         },
         {
-          id: "qwen2:7b",
-          name: "Qwen 2",
-          description: "General purpose model",
+          id: "phi3",
+          name: "Phi-3 3.8B",
+          description: "Compact, efficient model",
           provider: "ollama"
         },
         {
-          id: "phi3:3.8b",
-          name: "Phi-3",
-          description: "Microsoft Phi-3",
+          id: "deepseek-r1",
+          name: "DeepSeek R1 8B",
+          description: "Deep reasoning with visible steps",
           provider: "ollama"
-        },
-        {
-          id: "deepseek-r1:8b",
-          name: "DeepSeek R1",
-          description: "Reasoning specialist",
-          provider: "ollama"
-        },
-        // GPT Models (OpenAI)
-        {
-          id: "gpt-4o",
-          name: "GPT-4o",
-          description: "Most capable (requires API key)",
-          provider: "openai"
-        },
-        {
-          id: "gpt-4o-mini",
-          name: "GPT-4o Mini",
-          description: "Faster, cheaper (requires API key)",
-          provider: "openai"
         }
       ];
       

@@ -18,24 +18,24 @@ interface OllamaModel {
   provider?: string;
 }
 
-// Fallback models if API fails
+// Fallback models if API fails (Ollama only)
 const fallbackModels: OllamaModel[] = [
   {
-    id: "llama3.2:3b",
-    name: "Llama 3.2",
-    description: "Meta's latest small model",
+    id: "llama3.2",
+    name: "Llama 3.2 3B",
+    description: "Fast, accurate for business queries",
     provider: "ollama"
   },
   {
-    id: "llama3.1:8b",
-    name: "Llama 3.1",
-    description: "State-of-the-art from Meta",
+    id: "llama3.1",
+    name: "Llama 3.1 8B",
+    description: "Balanced performance & accuracy",
     provider: "ollama"
   },
   {
-    id: "qwen2:7b",
-    name: "Qwen 2",
-    description: "General purpose model",
+    id: "mistral",
+    name: "Mistral 7B",
+    description: "Strong reasoning capabilities",
     provider: "ollama"
   },
 ];
@@ -77,9 +77,8 @@ export default function ModelSelector({ selectedModel: externalSelectedModel, on
 
   const currentModel = availableModels.find((m) => m.id === selectedModel);
   
-  // Group models by provider
-  const ollamaModels = availableModels.filter(m => m.provider === "ollama");
-  const gptModels = availableModels.filter(m => m.provider === "openai");
+  // All models are Ollama (no GPT/OpenAI)
+  const ollamaModels = availableModels;
 
   return (
     <DropdownMenu>
@@ -93,71 +92,35 @@ export default function ModelSelector({ selectedModel: externalSelectedModel, on
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-80">
         <DropdownMenuLabel className="text-xs text-muted-foreground">
-          Select AI Model ({currentModel?.name || "None"})
+          Select Ollama Model ({currentModel?.name || "llama3.2"})
         </DropdownMenuLabel>
         
-        {/* Ollama Models Section */}
-        {ollamaModels.length > 0 && (
-          <>
-            <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-              Local Ollama Models
-            </div>
-            {ollamaModels.map((model) => (
-              <DropdownMenuItem
-                key={model.id}
-                onClick={() => handleModelSelect(model.id)}
-                className="flex items-start gap-2 py-3 cursor-pointer"
-                data-testid={`model-option-${model.id}`}
-              >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{model.name}</span>
-                    {selectedModel === model.id && (
-                      <Check size={16} className="text-primary" />
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">{model.description}</p>
-                </div>
-              </DropdownMenuItem>
-            ))}
-          </>
-        )}
+        <div className="px-2 py-1.5 text-xs font-semibold text-primary">
+          Local Ollama Models (SQL-backed, zero hallucination)
+        </div>
         
-        {/* GPT Models Section */}
-        {gptModels.length > 0 && (
-          <>
-            <DropdownMenuSeparator />
-            <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-              GPT OSS Models (OpenAI)
+        {ollamaModels.map((model) => (
+          <DropdownMenuItem
+            key={model.id}
+            onClick={() => handleModelSelect(model.id)}
+            className="flex items-start gap-2 py-3 cursor-pointer"
+            data-testid={`model-option-${model.id}`}
+          >
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-foreground">{model.name}</span>
+                {selectedModel === model.id && (
+                  <Check size={16} className="text-primary" />
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">{model.description}</p>
             </div>
-            {gptModels.map((model) => (
-              <DropdownMenuItem
-                key={model.id}
-                onClick={() => handleModelSelect(model.id)}
-                className="flex items-start gap-2 py-3 cursor-pointer"
-                data-testid={`model-option-${model.id}`}
-              >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{model.name}</span>
-                    {selectedModel === model.id && (
-                      <Check size={16} className="text-primary" />
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">{model.description}</p>
-                </div>
-              </DropdownMenuItem>
-            ))}
-          </>
-        )}
+          </DropdownMenuItem>
+        ))}
         
         <DropdownMenuSeparator />
         <DropdownMenuItem className="cursor-default text-xs text-muted-foreground">
-          <span>
-            {currentModel?.provider === "openai" 
-              ? "Requires OpenAI API key in environment" 
-              : `Run: ollama pull ${selectedModel}`}
-          </span>
+          <span>Run: ollama pull {selectedModel}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

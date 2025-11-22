@@ -1,72 +1,151 @@
 """
 Insight Formatter
-Format insights for display on frontend
+Format insights with LLM for CEO consumption
 """
-from typing import Dict
+from typing import Dict, Optional
+from pydantic import BaseModel
+
+from app.db.models import ProactiveInsight
+from app.llm.ollama_client import get_reasoning_llm
+from app.llm.recommendations import generate_recommendations, RecommendationContext, RecommendationPayload
 
 
-class InsightFormatter:
+class FormattedInsight(BaseModel):
     """
-    Format insights for CEO dashboard
+    CEO-friendly formatted insight
     """
+    id: int
+    title: str
+    description: str
+    suggested_question: str
+    metric_name: str
+    entity: Optional[str]
+    period_start: str
+    period_end: str
+    current_value: float
+    percent_change: Optional[float]
+    severity_score: float
+    recommendations: Optional[RecommendationPayload] = None
+
+
+def format_insight_for_ceo(insight: ProactiveInsight) -> FormattedInsight:
+    """
+    Format insight for CEO dashboard card
     
-    def format_for_card(self, insight_data: Dict) -> Dict:
-        """
-        Format insight for dashboard card
-        
-        Input: Raw insight data from engine
-        Output: Frontend-ready card format
-            {
-                "title": str (short, catchy)
-                "description": str (clear explanation)
-                "category": str ("risk" | "opportunity" | "trend")
-                "metric_value": float
-                "metric_change_pct": float
-                "recommended_action": str
-                "priority": int (1-10)
-            }
-        
-        TODO: Implement formatting logic
-        TODO: Use LLM to generate catchy titles
-        TODO: Ensure descriptions are CEO-friendly (not technical)
-        """
-        raise NotImplementedError("TODO: Implement insight formatting")
+    Uses LLM to generate:
+    - title: One-line summary
+    - description: 1-3 lines (what + impact)
+    - suggested_question: Natural language drill-down question
+    - recommendations: Safe, data-driven recommendations
     
-    def generate_title(self, insight_data: Dict) -> str:
-        """
-        Generate catchy, informative title
-        
-        Examples:
-            - "Revenue up 15% in Q4"
-            - "Cost overrun in Dept X"
-            - "Strong growth in Region A"
-        
-        TODO: Use LLM to generate titles
-        """
-        raise NotImplementedError("TODO: Implement title generation")
+    Args:
+        insight: Raw ProactiveInsight from database
     
-    def generate_description(self, insight_data: Dict) -> str:
-        """
-        Generate clear, concise description
-        
-        Should:
-            - Explain the insight
-            - Provide context
-            - Highlight key numbers
-        
-        TODO: Use LLM to generate descriptions
-        """
-        raise NotImplementedError("TODO: Implement description generation")
+    Returns:
+        FormattedInsight ready for frontend
+    """
+    llm = get_reasoning_llm()
     
-    def suggest_action(self, insight_data: Dict) -> str:
-        """
-        Suggest recommended action for CEO
+    # Build context
+    metric_display = insight.metric_name.replace("_", " ")
+    entity_display = f" in {insight.entity}" if insight.entity else ""
+    change_display = f"{insight.percent_change:+.1f}%" if insight.percent_change else "N/A"
+    
+    # Build LLM prompt
+    prompt = f"""You are formatting a business insight for a CEO dashboard.
+
+GIVEN DATA (DO NOT MODIFY NUMBERS):
+- Metric: {metric_display}
+- Entity: {insight.entity or "All"}
+- Period: {insight.period_start.strftime("%Y-%m-%d")} to {insight.period_end.strftime("%Y-%m-%d")}
+- Current Value: {float(insight.current_value):,.2f}
+- Previous Value: {float(insight.previous_value):,.2f if insight.previous_value else "N/A"}
+- Change: {change_display}
+- Severity Score: {insight.severity_score:.0f}/100
+
+INSTRUCTIONS:
+1. Generate a SHORT, catchy title (max 60 characters)
+2. Generate a clear description (1-3 sentences, max 200 characters)
+3. Suggest ONE follow-up question the CEO might ask for drill-down
+4. Use ONLY the numbers provided - do NOT invent values
+5. Be professional and concise
+
+Respond ONLY with valid JSON:
+{{
+  "title": "...",
+  "description": "...",
+  "suggested_question": "..."
+}}
+"""
+    
+    try:
+        # Generate formatting
+        response = llm.invoke(prompt)
         
-        Examples:
-            - "Review budget allocation for next quarter"
-            - "Consider expanding operations in Region A"
-            - "Investigate causes of cost increase"
+        # Parse JSON
+        import json
         
-        TODO: Use LLM to generate actionable recommendations
-        """
-        raise NotImplementedError("TODO: Implement action suggestion")
+        # Clean response
+        response = response.strip()
+        if response.startswith("```json"):
+            response = response[7:]
+        if response.startswith("```"):
+            response = response[3:]
+        if response.endswith("```"):
+            response = response[:-3]
+        response = response.strip()
+        
+        data = json.loads(response)
+        
+        title = data.get("title", f"{metric_display} {change_display}{entity_display}")
+        description = data.get("description", f"Change of {change_display} detected")
+        suggested_question = data.get("suggested_question", f"What caused this change in {metric_display}?")
+        
+    except Exception as e:
+        print(f"⚠️  LLM formatting failed: {str(e)}, using fallback")
+        
+        # Fallback formatting
+        if insight.percent_change:
+            if insight.percent_change > 0:
+                direction = "increased" if insight.metric_name not in ["Cost"] else "rose"
+            else:
+                direction = "decreased" if insight.metric_name not in ["Cost"] else "fell"
+            
+            title = f"{metric_display} {direction} {abs(insight.percent_change):.0f}%{entity_display}"
+            description = f"{metric_display} {direction} by {abs(insight.percent_change):.1f}% to {float(insight.current_value):,.0f}"
+        else:
+            title = f"{metric_display}{entity_display}"
+            description = f"Current value: {float(insight.current_value):,.0f}"
+        
+        suggested_question = f"What are the main drivers of this change in {metric_display}{entity_display}?"
+    
+    # Generate recommendations
+    try:
+        rec_context = RecommendationContext(
+            kpi_name=insight.metric_name,
+            entity=insight.entity,
+            period=f"{insight.period_start.strftime('%Y-%m')} to {insight.period_end.strftime('%Y-%m')}",
+            current_value=float(insight.current_value),
+            previous_value=float(insight.previous_value) if insight.previous_value else None,
+            percent_change=insight.percent_change,
+            breakdown=insight.raw_context_json
+        )
+        recommendations = generate_recommendations(rec_context)
+    except Exception as e:
+        print(f"⚠️  Recommendation generation failed: {str(e)}")
+        recommendations = None
+    
+    return FormattedInsight(
+        id=insight.id,
+        title=title[:150],  # Truncate if too long
+        description=description[:300],  # Truncate if too long
+        suggested_question=suggested_question[:200],
+        metric_name=insight.metric_name,
+        entity=insight.entity,
+        period_start=insight.period_start.isoformat(),
+        period_end=insight.period_end.isoformat(),
+        current_value=float(insight.current_value),
+        percent_change=insight.percent_change,
+        severity_score=insight.severity_score,
+        recommendations=recommendations
+    )

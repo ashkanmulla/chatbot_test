@@ -138,6 +138,93 @@ def stream_ollama_response(prompt: str, model: str = "llama3.2", timeout: int = 
     except Exception as e:
         yield f"⚠️ Error: {str(e)}"
 
+def detect_needs_sql(message: str) -> bool:
+    """Detect if message requires SQL database query"""
+    sql_indicators = [
+        "revenue", "sales", "profit", "budget", "expense", "cost",
+        "trend", "variance", "performance", "analysis", "metric",
+        "compare", "breakdown", "total", "average", "sum",
+        "month", "quarter", "year", "period", "department",
+        "product", "category", "region", "customer"
+    ]
+    return any(indicator in message.lower() for indicator in sql_indicators)
+
+def execute_sql_query_with_reasoning(message: str) -> Optional[Dict]:
+    """Execute SQL queries with detailed reasoning steps"""
+    try:
+        # Add backend/app/tools to path
+        backend_path = os.path.join(os.path.dirname(__file__), '..', '..', 'backend', 'app', 'tools')
+        sys.path.insert(0, backend_path)
+        from sql_tool import create_sql_tool
+        
+        # Create SQL tool with trace context
+        sql_tool = create_sql_tool()
+        
+        # Emit reasoning: Analyzing query
+        print(json.dumps({
+            "reasoning": "🔍 Analyzing query to determine required data...",
+            "step_type": "sql_planning"
+        }), flush=True)
+        
+        # Determine which queries to execute based on message
+        queries = []
+        message_lower = message.lower()
+        
+        if "revenue" in message_lower or "sales" in message_lower:
+            queries.append({
+                "query": "SELECT month, SUM(total_sales) as total_sales, SUM(revenue) as revenue FROM sales GROUP BY month ORDER BY month",
+                "purpose": "Monthly revenue analysis"
+            })
+        
+        if "budget" in message_lower or "variance" in message_lower:
+            queries.append({
+                "query": "SELECT department, budget, actual, (actual - budget) as variance FROM budget_tracking WHERE year = 2025",
+                "purpose": "Budget variance analysis"
+            })
+        
+        if not queries:
+            # Default query for business metrics
+            queries.append({
+                "query": "SELECT * FROM business_metrics LIMIT 10",
+                "purpose": "General business metrics"
+            })
+        
+        # Execute queries and collect results
+        all_results = []
+        for q in queries:
+            result = sql_tool.execute_query(
+                query=q["query"],
+                purpose=q["purpose"],
+                emit_reasoning=True
+            )
+            if result["success"]:
+                all_results.append(result)
+        
+        # Emit trace summary
+        summary = sql_tool.get_trace_summary()
+        print(json.dumps({
+            "reasoning": summary,
+            "step_type": "trace_summary"
+        }), flush=True)
+        
+        return {
+            "results": all_results,
+            "trace": sql_tool.finalize_trace()
+        }
+        
+    except ImportError as e:
+        print(json.dumps({
+            "reasoning": f"⚠️ SQL tool not available: {str(e)}",
+            "step_type": "sql_warning"
+        }), flush=True)
+        return None
+    except Exception as e:
+        print(json.dumps({
+            "reasoning": f"❌ SQL execution error: {str(e)}",
+            "step_type": "sql_error"
+        }), flush=True)
+        return None
+
 def main():
     if len(sys.argv) < 2:
         print(json.dumps({"error": "Missing message parameter"}), flush=True)
@@ -154,6 +241,30 @@ def main():
         conversation_history = json.loads(conversation_history_json)
     except json.JSONDecodeError:
         conversation_history = []
+    
+    # Check if message needs SQL database query
+    sql_context = ""
+    if detect_needs_sql(message):
+        print(json.dumps({
+            "reasoning": "💾 Query requires database access - preparing SQL queries...",
+            "step_type": "sql_detected"
+        }), flush=True)
+        
+        sql_results = execute_sql_query_with_reasoning(message)
+        if sql_results and sql_results.get("results"):
+            # Format SQL results for LLM
+            sql_context_parts = ["\n📊 Database Query Results:\n"]
+            for res in sql_results["results"]:
+                if res["success"]:
+                    trace = res["trace"]
+                    results_data = res["results"]
+                    sql_context_parts.append(f"\nQuery: {trace['query']}")
+                    sql_context_parts.append(f"Purpose: {trace['purpose']}")
+                    sql_context_parts.append(f"Rows returned: {trace['row_count']}")
+                    sql_context_parts.append(f"Columns: {', '.join(trace['columns'])}")
+                    sql_context_parts.append(f"Data: {json.dumps(results_data['rows'], indent=2)}\n")
+            
+            sql_context = "\n".join(sql_context_parts)
     
     # Search uploaded documents (RAG) with user isolation
     doc_context = search_documents(message, user_id=user_id, top_k=5)
@@ -178,16 +289,26 @@ def main():
     # Build complete prompt with context
     prompt_parts = []
     
-    # Add system instructions for chart generation
-    prompt_parts.append("You are CEO Chatbot, an AI assistant with visualization capabilities.")
+    # Add system instructions
+    prompt_parts.append("You are CEO Chatbot, a data-driven AI assistant for business analysis.")
+    prompt_parts.append("\n🎯 CRITICAL RULES:")
+    prompt_parts.append("1. ALL numbers MUST come from the database query results provided above - NEVER invent or guess numbers")
+    prompt_parts.append("2. If database results are provided, use ONLY those exact numbers in your response")
+    prompt_parts.append("3. Cite data sources: 'According to the database query...'")
+    prompt_parts.append("4. If no database results provided, explicitly say 'I don't have access to that data'\n")
+    
     prompt_parts.append("\n📊 CHART GENERATION:")
     prompt_parts.append("When data is numerical or comparative, create interactive charts using JSON format:")
     prompt_parts.append('```json\n{"type": "bar", "title": "Title", "data": [{"name": "A", "value": 10}], "xKey": "name", "yKey": "value"}\n```')
     prompt_parts.append("Available types: 'bar' (comparisons), 'line' (trends), 'pie' (proportions)")
     prompt_parts.append("Always include data, title, and appropriate keys.\n")
     
+    if sql_context:
+        prompt_parts.append(sql_context)
+        prompt_parts.append("\n⚠️ IMPORTANT: Use ONLY the numbers from the database results above. Do not calculate or estimate.")
+    
     if conv_context:
-        prompt_parts.append(f"Previous conversation:\n{conv_context}\n")
+        prompt_parts.append(f"\nPrevious conversation:\n{conv_context}\n")
     
     if doc_context:
         prompt_parts.append(f"{doc_context}\n")
@@ -199,6 +320,12 @@ def main():
     prompt_parts.append(f"\nUser: {message}\nAssistant:")
     
     prompt = "\n".join(prompt_parts)
+    
+    # Emit reasoning: Generating response
+    print(json.dumps({
+        "reasoning": "🤖 Generating response using Ollama model...",
+        "step_type": "llm_generation"
+    }), flush=True)
     
     # Stream response from Ollama
     for chunk in stream_ollama_response(prompt, model):

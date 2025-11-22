@@ -13,12 +13,12 @@ interface EmptyStateProps {
 
 export default function EmptyState({ onQuestionClick }: EmptyStateProps) {
   const [fallbackQuestions] = useState([
-    "What are the current sales trends?",
-    "Show me this month's revenue breakdown",
-    "How does this year compare to last year?",
-    "What are our top performing products?",
-    "Give me a summary of key metrics",
-    "Analyze profit margins by category",
+    "What trends should I investigate this week?",
+    "Are there any budget variances requiring attention?",
+    "Which metrics are declining and why?",
+    "What opportunities am I missing?",
+    "What risks should I be aware of?",
+    "Where should I focus my attention today?",
   ]);
 
   // Fetch top questions from the backend

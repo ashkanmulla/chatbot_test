@@ -57,6 +57,12 @@ def generate_recommendations(context: RecommendationContext) -> RecommendationPa
     llm = get_reasoning_llm()
     
     # Build prompt with strict instructions
+    prev_value_str = f"{context.previous_value:,.2f}" if context.previous_value is not None else "N/A"
+    change_str = f"{context.percent_change:+.1f}%" if context.percent_change is not None else "N/A"
+    vs_budget_str = f"- vs Budget: {context.vs_budget:+.1f}%" if context.vs_budget is not None else ""
+    vs_last_year_str = f"- vs Last Year: {context.vs_last_year:+.1f}%" if context.vs_last_year is not None else ""
+    trend_str = f"- Trend (last months): {context.trend_months}" if context.trend_months else ""
+    
     prompt = f"""You are a business analyst providing insights to a CEO.
 
 GIVEN DATA (DO NOT MODIFY OR INVENT NUMBERS):
@@ -64,11 +70,11 @@ GIVEN DATA (DO NOT MODIFY OR INVENT NUMBERS):
 - Entity: {context.entity or "All"}
 - Period: {context.period}
 - Current Value: {context.current_value:,.2f}
-- Previous Value: {context.previous_value:,.2f if context.previous_value else "N/A"}
-- Change: {context.percent_change:+.1f}% if context.percent_change else "N/A"
-{f"- vs Budget: {context.vs_budget:+.1f}%" if context.vs_budget else ""}
-{f"- vs Last Year: {context.vs_last_year:+.1f}%" if context.vs_last_year else ""}
-{f"- Trend (last months): {context.trend_months}" if context.trend_months else ""}
+- Previous Value: {prev_value_str}
+- Change: {change_str}
+{vs_budget_str}
+{vs_last_year_str}
+{trend_str}
 
 STRICT RULES:
 1. Use ONLY the numbers provided above

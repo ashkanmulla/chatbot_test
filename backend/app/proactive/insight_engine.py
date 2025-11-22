@@ -146,73 +146,77 @@ class BudgetVarianceDetector(InsightDetector):
         """
         insights = []
         
-        # Get last complete month
-        today = datetime.now()
-        last_month_start = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
-        last_month_end = today.replace(day=1) - timedelta(days=1)
-        year = last_month_start.year
-        month = last_month_start.month
-        
-        # Query budget vs actual for key metrics
-        sql = text("""
-            SELECT 
-                kpi_name,
-                entity,
-                SUM(CASE WHEN scenario = 'Actual' THEN value ELSE 0 END) as actual_value,
-                SUM(CASE WHEN scenario = 'Budget' THEN value ELSE 0 END) as budget_value
-            FROM fact_finance_kpi
-            WHERE year = :year 
-              AND month = :month
-              AND kpi_name IN ('Revenue', 'Cost', 'Profit')
-              AND scenario IN ('Actual', 'Budget')
-            GROUP BY kpi_name, entity
-            HAVING SUM(CASE WHEN scenario = 'Budget' THEN value ELSE 0 END) > 0
-        """)
-        
-        results = self.db.execute(sql, {"year": year, "month": month})
-        
-        for row in results:
-            actual = Decimal(str(row.actual_value or 0))
-            budget = Decimal(str(row.budget_value or 0))
+        try:
+            # Get last complete month
+            today = datetime.now()
+            last_month_start = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+            last_month_end = today.replace(day=1) - timedelta(days=1)
+            year = last_month_start.year
+            month = last_month_start.month
             
-            if budget == 0:
-                continue
+            # Query budget vs actual for key metrics
+            sql = text("""
+                SELECT 
+                    kpi_name,
+                    entity,
+                    SUM(CASE WHEN scenario = 'Actual' THEN value ELSE 0 END) as actual_value,
+                    SUM(CASE WHEN scenario = 'Budget' THEN value ELSE 0 END) as budget_value
+                FROM fact_finance_kpi
+                WHERE year = :year 
+                  AND month = :month
+                  AND kpi_name IN ('Revenue', 'Cost', 'Profit')
+                  AND scenario IN ('Actual', 'Budget')
+                GROUP BY kpi_name, entity
+                HAVING SUM(CASE WHEN scenario = 'Budget' THEN value ELSE 0 END) > 0
+            """)
+        
+            results = self.db.execute(sql, {"year": year, "month": month})
             
-            variance = actual - budget
-            variance_pct = float((variance / budget) * 100)
-            
-            # Only create insight if variance exceeds threshold
-            if abs(variance_pct) >= self.threshold:
-                # Revenue below budget or Cost above budget = bad (higher severity)
-                is_negative = (row.kpi_name == 'Revenue' and variance_pct < 0) or \
-                             (row.kpi_name == 'Cost' and variance_pct > 0)
+            for row in results:
+                actual = Decimal(str(row.actual_value or 0))
+                budget = Decimal(str(row.budget_value or 0))
                 
-                severity = self.calculate_severity(
-                    variance_pct,
-                    float(abs(variance)),
-                    is_negative
-                )
+                if budget == 0:
+                    continue
                 
-                insight = self.upsert_insight(
-                    metric_name=f"{row.kpi_name}_Budget_Variance",
-                    entity=row.entity,
-                    period_type="monthly",
-                    period_start=last_month_start,
-                    period_end=last_month_end,
-                    current_value=actual,
-                    previous_value=budget,
-                    absolute_change=variance,
-                    percent_change=variance_pct,
-                    severity_score=severity,
-                    raw_context={
-                        "kpi_name": row.kpi_name,
-                        "actual": float(actual),
-                        "budget": float(budget),
-                        "variance": float(variance),
-                        "variance_pct": variance_pct
-                    }
-                )
-                insights.append(insight)
+                variance = actual - budget
+                variance_pct = float((variance / budget) * 100)
+                
+                # Only create insight if variance exceeds threshold
+                if abs(variance_pct) >= self.threshold:
+                    # Revenue below budget or Cost above budget = bad (higher severity)
+                    is_negative = (row.kpi_name == 'Revenue' and variance_pct < 0) or \
+                                 (row.kpi_name == 'Cost' and variance_pct > 0)
+                    
+                    severity = self.calculate_severity(
+                        variance_pct,
+                        float(abs(variance)),
+                        is_negative
+                    )
+                    
+                    insight = self.upsert_insight(
+                        metric_name=f"{row.kpi_name}_Budget_Variance",
+                        entity=row.entity,
+                        period_type="monthly",
+                        period_start=last_month_start,
+                        period_end=last_month_end,
+                        current_value=actual,
+                        previous_value=budget,
+                        absolute_change=variance,
+                        percent_change=variance_pct,
+                        severity_score=severity,
+                        raw_context={
+                            "kpi_name": row.kpi_name,
+                            "actual": float(actual),
+                            "budget": float(budget),
+                            "variance": float(variance),
+                            "variance_pct": variance_pct
+                        }
+                    )
+                    insights.append(insight)
+            
+        except Exception as e:
+            print(f"❌ BudgetVarianceDetector error: {str(e)}")
         
         return insights
 

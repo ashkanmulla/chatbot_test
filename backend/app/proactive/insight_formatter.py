@@ -46,10 +46,14 @@ def format_insight_for_ceo(insight: ProactiveInsight) -> FormattedInsight:
     """
     llm = get_reasoning_llm()
     
-    # Build context
+    # Build context with None guards
     metric_display = insight.metric_name.replace("_", " ")
     entity_display = f" in {insight.entity}" if insight.entity else ""
-    change_display = f"{insight.percent_change:+.1f}%" if insight.percent_change else "N/A"
+    change_display = f"{insight.percent_change:+.1f}%" if insight.percent_change is not None else "N/A"
+    
+    # Safe numeric conversions
+    current_val = float(insight.current_value) if insight.current_value is not None else 0.0
+    prev_val_str = f"{float(insight.previous_value):,.2f}" if insight.previous_value is not None else "N/A"
     
     # Build LLM prompt
     prompt = f"""You are formatting a business insight for a CEO dashboard.
@@ -58,8 +62,8 @@ GIVEN DATA (DO NOT MODIFY NUMBERS):
 - Metric: {metric_display}
 - Entity: {insight.entity or "All"}
 - Period: {insight.period_start.strftime("%Y-%m-%d")} to {insight.period_end.strftime("%Y-%m-%d")}
-- Current Value: {float(insight.current_value):,.2f}
-- Previous Value: {float(insight.previous_value):,.2f if insight.previous_value else "N/A"}
+- Current Value: {current_val:,.2f}
+- Previous Value: {prev_val_str}
 - Change: {change_display}
 - Severity Score: {insight.severity_score:.0f}/100
 
@@ -104,18 +108,18 @@ Respond ONLY with valid JSON:
     except Exception as e:
         print(f"⚠️  LLM formatting failed: {str(e)}, using fallback")
         
-        # Fallback formatting
-        if insight.percent_change:
+        # Fallback formatting with None guards
+        if insight.percent_change is not None:
             if insight.percent_change > 0:
                 direction = "increased" if insight.metric_name not in ["Cost"] else "rose"
             else:
                 direction = "decreased" if insight.metric_name not in ["Cost"] else "fell"
             
             title = f"{metric_display} {direction} {abs(insight.percent_change):.0f}%{entity_display}"
-            description = f"{metric_display} {direction} by {abs(insight.percent_change):.1f}% to {float(insight.current_value):,.0f}"
+            description = f"{metric_display} {direction} by {abs(insight.percent_change):.1f}% to {current_val:,.0f}"
         else:
             title = f"{metric_display}{entity_display}"
-            description = f"Current value: {float(insight.current_value):,.0f}"
+            description = f"Current value: {current_val:,.0f}"
         
         suggested_question = f"What are the main drivers of this change in {metric_display}{entity_display}?"
     

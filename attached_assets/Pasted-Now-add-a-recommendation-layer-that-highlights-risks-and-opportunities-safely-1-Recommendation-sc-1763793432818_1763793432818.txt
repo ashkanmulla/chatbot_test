@@ -1,0 +1,87 @@
+Now add a recommendation layer that highlights risks and opportunities safely.
+
+1. Recommendation schema
+
+For each numeric result (reactive or proactive), define a structure:
+
+{
+  "summary": "Short description of what the data says.",
+  "diagnosis": "Optional: pattern or driver implied by the data (if clear).",
+  "opportunities": "Optional: potential upside / improvement areas.",
+  "risks": "Optional: potential downside / risk to watch.",
+  "recommended_actions": [
+    "Short, concrete suggestion 1",
+    "Short, concrete suggestion 2"
+  ]
+}
+
+2. Reactive flow integration
+
+In llm/chains.py or a new module (e.g., llm/recommendations.py):
+
+Create a chain:
+
+def generate_recommendations(context: RecommendationContext) -> RecommendationPayload
+
+
+Where RecommendationContext includes:
+
+KPI name
+
+Entity
+
+Period
+
+Actual vs Budget
+
+Actual vs Last Year
+
+Trend (e.g., 3-month trend)
+
+Optional breakdowns (if available)
+
+Use reasoning LLM:
+
+Provide the numeric context as JSON.
+
+Instruct:
+
+“Do NOT invent numeric values.”
+
+“Base all comments only on the given numbers and clear patterns.”
+
+“Do NOT assume causes like morale, politics, or personal performance unless explicitly present.”
+
+“If data is ambiguous, say that clearly and avoid guessing.”
+
+The function returns RecommendationPayload matching schema above.
+
+Attach this payload to:
+
+The response of /chat/query.
+
+The Insight formatting (so each Top 6 card can have hidden recommended_actions).
+
+3. Proactive flow integration
+
+In proactive/insight_formatter.py:
+
+Extend FormattedInsight to also include:
+
+recommendations (the RecommendationPayload).
+
+After computing FormattedInsight title/description/suggested_question, generate recommendations in same step.
+
+4. Behavior when unclear
+
+If the numeric data does not clearly indicate a risk/opportunity:
+
+recommended_actions should be an empty array or generic:
+
+“No clear risk or opportunity is evident from this data alone. You may need deeper analysis or more data.”
+
+Never force a fake recommendation.
+
+Document this in README_backend.md under a section:
+
+Recommendations & Opportunities

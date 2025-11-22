@@ -17,10 +17,15 @@ class MetricCatalog:
     - Define metrics with business-friendly names
     - Search metrics by keywords
     - Generate SQL from metric definitions
+    - Pre-load metric cache for fast lookups
     """
     
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, auto_init: bool = True):
         self.db = db
+        self._metric_cache = {}  # In-memory cache for fast lookup
+        
+        if auto_init:
+            self.refresh_cache()
     
     def get_metric_by_name(self, metric_name: str) -> Optional[MetricDefinition]:
         """
@@ -256,3 +261,28 @@ class MetricCatalog:
             self.create_or_update_metric(**metric_data)
         
         print(f"✅ Initialized {len(default_metrics)} default metrics")
+    
+    def refresh_cache(self):
+        """
+        Load all metrics into in-memory cache for fast lookups
+        
+        Called on initialization and after metric updates
+        """
+        metrics = self.get_all_metrics()
+        self._metric_cache = {m.metric_name: m for m in metrics}
+        print(f"📚 Cached {len(self._metric_cache)} metrics")
+    
+    def get_cached_metric(self, metric_name: str) -> Optional[MetricDefinition]:
+        """
+        Get metric from cache (fast path)
+        
+        Falls back to database if not in cache
+        """
+        if metric_name in self._metric_cache:
+            return self._metric_cache[metric_name]
+        
+        # Cache miss - try database
+        metric = self.get_metric_by_name(metric_name)
+        if metric:
+            self._metric_cache[metric_name] = metric
+        return metric

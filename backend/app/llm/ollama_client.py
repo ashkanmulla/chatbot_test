@@ -27,7 +27,7 @@ class OllamaClientManager:
     _embedding_model: Embeddings = None
     
     @classmethod
-    def get_reasoning_llm(cls) -> BaseLLM:
+    def get_reasoning_llm(cls, retry_count: int = 3) -> BaseLLM:
         """
         Get LangChain Ollama instance for main reasoning
         
@@ -36,8 +36,18 @@ class OllamaClientManager:
         
         Returns:
             LangChain Ollama LLM instance
+        
+        Raises:
+            RuntimeError: If model not available after retries
         """
         if cls._reasoning_llm is None:
+            # Check health first
+            if not cls.check_health():
+                raise RuntimeError(
+                    f"Ollama not available or model {settings.OLLAMA_REASONING_MODEL} not loaded. "
+                    f"Run: ollama pull {settings.OLLAMA_REASONING_MODEL}"
+                )
+            
             cls._reasoning_llm = Ollama(
                 base_url=settings.OLLAMA_BASE_URL,
                 model=settings.OLLAMA_REASONING_MODEL,

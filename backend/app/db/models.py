@@ -448,38 +448,51 @@ class ProactiveInsight(Base):
 class ChatSession(Base):
     """
     Chat sessions for conversation history tracking
+    
+    Supports session memory for context-aware conversations
     """
     __tablename__ = "chat_sessions"
     
-    id = Column(String(100), primary_key=True, index=True)  # UUID or generated ID
+    id = Column(String(100), primary_key=True)  # UUID
     user_id = Column(String(100), index=True, nullable=True)
     
     # Metadata
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_active_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    last_active_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), index=True)
     
     # Relationships
-    messages = relationship("ChatMessage", back_populates="session", cascade="all, delete-orphan")
+    messages = relationship(
+        "ChatMessage", 
+        back_populates="session", 
+        cascade="all, delete-orphan",
+        order_by="ChatMessage.timestamp",
+        lazy="selectin"  # Eager load messages with session
+    )
 
 
 class ChatMessage(Base):
     """
     Individual messages within a chat session
+    
+    Ordered by timestamp for conversation history
     """
     __tablename__ = "chat_messages"
+    __table_args__ = (
+        Index('ix_chat_messages_session_timestamp', 'session_id', 'timestamp'),
+    )
     
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     session_id = Column(String(100), ForeignKey("chat_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
     
     # Message content
-    role = Column(String(20), nullable=False)  # "user", "assistant", "system"
+    role = Column(String(20), nullable=False, index=True)  # "user", "assistant", "system"
     content = Column(Text, nullable=False)
     
     # Metadata (optional debug info)
     metadata = Column(JSON, nullable=True)  # Intent, metrics used, SQL executed, etc.
     
-    # Timestamp
-    timestamp = Column(DateTime(timezone=True), server_default=func.now())
+    # Timestamp for ordering
+    timestamp = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     
     # Relationships
     session = relationship("ChatSession", back_populates="messages")

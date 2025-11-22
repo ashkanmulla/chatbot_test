@@ -1,89 +1,93 @@
-# CEO Analytics Chatbot - Docker Compose
+# PulseAI Chatbot - Docker Compose (Hybrid Local + Cloud AI)
 version: '3.8'
 
 services:
   # PostgreSQL Database
-  db:
+  postgres:
     image: postgres:15-alpine
-    container_name: ceo-chatbot-db
+    container_name: pulseai-postgres
     environment:
-      POSTGRES_USER: ceo_user
-      POSTGRES_PASSWORD: ceo_pass_123
-      POSTGRES_DB: ceo_analytics
+      POSTGRES_USER: pulseai
+      POSTGRES_PASSWORD: pulseai_password
+      POSTGRES_DB: pulseai_db
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ceo_user"]
+      test: ["CMD-SHELL", "pg_isready -U pulseai"]
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - pulseai-network
 
-  # Ollama (Local LLM Server)
+  # Ollama Service (Local LLMs)
   ollama:
     image: ollama/ollama:latest
-    container_name: ceo-chatbot-ollama
+    container_name: pulseai-ollama
     ports:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
-    # GPU support (if available)
+    # Uncomment for GPU support (NVIDIA)
     # deploy:
     #   resources:
     #     reservations:
     #       devices:
     #         - driver: nvidia
-    #           count: 1
+    #           count: all
     #           capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - pulseai-network
 
-  # Backend (FastAPI + Python)
+  # PulseAI Backend (Node.js Express + Python Chat Handler)
   backend:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
-    container_name: ceo-chatbot-backend
-    ports:
-      - "8000:8000"
+    container_name: pulseai-backend
     environment:
-      # Database
-      DATABASE_URL: postgresql://ceo_user:ceo_pass_123@db:5432/ceo_analytics
+      # Database Configuration
+      DATABASE_URL: postgresql://pulseai:pulseai_password@postgres:5432/pulseai_db
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: pulseai
+      PGPASSWORD: pulseai_password
+      PGDATABASE: pulseai_db
       
-      # Ollama
-      OLLAMA_BASE_URL: http://ollama:11434
-      OLLAMA_REASONING_MODEL: deepseek-r1:8b
-      OLLAMA_SQL_MODEL: sqlcoder
-      OLLAMA_EMBEDDING_MODEL: mxbai-embed-large
+      # Session Security
+      SESSION_SECRET: ${SESSION_SECRET:-please-change-this-in-production-12345}
       
-      # OpenAI (for GPT models and Whisper)
-      # Set your API key here or in .env file
+      # Ollama Configuration
+      OLLAMA_HOST: http://ollama:11434
+      
+      # Cloud API Keys (Optional - Add to .env file)
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       
-      # App settings
-      CORS_ORIGINS: '["http://localhost:3000", "http://localhost:5000"]'
-    volumes:
-      - ./backend:/app
-      - backend_data:/app/data
-    depends_on:
-      db:
-        condition: service_healthy
-      ollama:
-        condition: service_started
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-
-  # Frontend (React + Vite)
-  frontend:
-    build:
-      context: ./client
-      dockerfile: Dockerfile
-    container_name: ceo-chatbot-frontend
+      # Application Settings
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 5000
     ports:
       - "5000:5000"
-    environment:
-      VITE_API_URL: http://localhost:8000
     volumes:
-      - ./client:/app
+      - .:/app
       - /app/node_modules
+      - /app/.npm
+      - app_data:/app/database
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    networks:
+      - pulseai-network
     command: npm run dev
 
 volumes:
@@ -91,5 +95,9 @@ volumes:
     driver: local
   ollama_data:
     driver: local
-  backend_data:
+  app_data:
     driver: local
+
+networks:
+  pulseai-network:
+    driver: bridge

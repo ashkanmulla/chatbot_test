@@ -116,7 +116,7 @@ def format_conversation_context(history: List[Dict]) -> str:
     
     return "\n".join(context_parts) if context_parts else ""
 
-def stream_ollama_response(prompt: str, model: str = "llama3.2", timeout: int = 30):
+def stream_ollama_response(prompt: str, model: str = "llama3.2:latest", timeout: int = 30):
     """Stream response from Ollama with timeout"""
     # Check if requests library is available
     if not REQUESTS_AVAILABLE:
@@ -220,7 +220,7 @@ def main():
         sys.exit(1)
     
     message = sys.argv[1]
-    model = sys.argv[2] if len(sys.argv) > 2 else "llama3.2"
+    model = sys.argv[2] if len(sys.argv) > 2 else "llama3.2:latest"
     conversation_history_json = sys.argv[3] if len(sys.argv) > 3 else "[]"
     user_id = sys.argv[4] if len(sys.argv) > 4 else None
     force_web_search = sys.argv[5] == "1" if len(sys.argv) > 5 else False

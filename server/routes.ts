@@ -14,6 +14,19 @@ const __dirname = path.dirname(__filename);
 
 const upload = multer({ dest: "database/temp/" });
 
+// Model name mapping: Friendly UI names → Actual Ollama model names
+function mapModelName(friendlyName: string): string {
+  const modelMap: Record<string, string> = {
+    "llama3.2": "llama3.2:latest",
+    "llama3.1": "llama3.1:latest",
+    "gpt-oss-120b": "gpt-oss-120b:latest",
+    "deepseek-r1": "deepseek-r1:latest",
+  };
+  
+  // Return mapped name if exists, otherwise return original (for cloud models like gpt-4.1)
+  return modelMap[friendlyName] || friendlyName;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize storage first
   await initializeStorage();
@@ -215,9 +228,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // If no conversation ID provided, create a new conversation
     if (!convId) {
       try {
+        // Map friendly model name to actual Ollama name
+        const actualModel = mapModelName(model || "llama3.2");
         const newConv = await storage.createConversation({
           userId,
-          model: model || "llama3.2",
+          model: actualModel,
           title: message.substring(0, 50),
         });
         convId = newConv.id;
@@ -273,11 +288,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.write(`data: ${JSON.stringify({ reasoning: "Thinking..." })}\n\n`);
       }
       
+      // Map friendly model name to actual Ollama name before calling Python
+      const actualModel = mapModelName(model || "llama3.2");
+      
       // Call Python RAG service with conversation history and user ID for multi-tenant isolation
       const pythonProcess = spawn("python3", [
         path.join(__dirname, "ai", "chat_handler.py"),
         message,
-        model || "llama3.2",
+        actualModel,
         historyJson,
         userId,  // Pass userId for multi-tenant RAG filtering
         useWebSearch ? "1" : "0", // Pass web search flag (5th argument)

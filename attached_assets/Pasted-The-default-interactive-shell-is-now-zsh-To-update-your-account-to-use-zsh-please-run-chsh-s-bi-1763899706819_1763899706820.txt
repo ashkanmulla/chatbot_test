@@ -1,0 +1,100 @@
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+TD-Mac59:ceo-saturday askanshakilmulla$ docker exec -it pulseai-ollama ollama pull llama3.2
+pulling manifest 
+pulling dde5aa3fc5ff: 100% ▕████████████████████████████████████████████▏ 2.0 GB                         
+pulling 966de95ca8a6: 100% ▕████████████████████████████████████████████▏ 1.4 KB                         
+pulling fcc5a6bec9da: 100% ▕████████████████████████████████████████████▏ 7.7 KB                         
+pulling a70ff7e570d9: 100% ▕████████████████████████████████████████████▏ 6.0 KB                         
+pulling 56bb8bd477a5: 100% ▕████████████████████████████████████████████▏   96 B                         
+pulling 34bb5ab01051: 100% ▕████████████████████████████████████████████▏  561 B                         
+verifying sha256 digest 
+writing manifest 
+success 
+TD-Mac59:ceo-saturday askanshakilmulla$ docker exec -it pulseai-ollama ollama list
+NAME               ID              SIZE      MODIFIED      
+llama3.2:latest    a80c4f17acd5    2.0 GB    9 seconds ago    
+TD-Mac59:ceo-saturday askanshakilmulla$ docker logs pulseai-backend
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+✅ SQLite database connected at: /app/database/pulseai.db
+📊 Excel data will be saved to local SQLite database
+🔄 Initializing SQLite database...
+✅ SQLite database initialized successfully
+✅ Using DatabaseStorage with SQLite
+11:55:49 AM [express] serving on port 5000
+
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+12:00:35 PM [express] POST /api/auth/login 200 in 63ms :: {"success":true,"sessionId":"session_031248…
+12:00:35 PM [express] GET /api/questions/top 401 in 0ms :: {"error":"Unauthorized"}
+12:00:35 PM [express] GET /api/models 304 in 1ms :: {"models":[{"id":"llama3.2","name":"Llama 3.2 3B"…
+12:00:37 PM [express] POST /api/conversations 200 in 4ms :: {"id":"261081ce-b072-4615-9af3-c3db893880…
+12:00:38 PM [express] POST /api/chat 200 in 72ms
+Python error: {"warning": "RAG import failed: No module named 'docx'"}
+
+12:00:41 PM [express] POST /api/chat 200 in 214ms
+12:02:34 PM [express] POST /api/auth/login 200 in 69ms :: {"success":true,"sessionId":"session_0a88c6…
+12:02:34 PM [express] GET /api/questions/top 401 in 0ms :: {"error":"Unauthorized"}
+12:02:34 PM [express] GET /api/models 304 in 1ms :: {"models":[{"id":"llama3.2","name":"Llama 3.2 3B"…
+12:02:35 PM [express] POST /api/conversations 200 in 3ms :: {"id":"87996466-d295-42cf-afeb-df0f05746d…
+12:02:35 PM [express] POST /api/chat 200 in 69ms
+Python error: {"warning": "RAG import failed: No module named 'exceptions'"}
+
+12:02:39 PM [express] POST /api/chat 200 in 155ms
+TD-Mac59:ceo-saturday askanshakilmulla$ docker-compose restart backend
+WARN[0000] /Users/askanshakilmulla/Desktop/ceo-saturday/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+[+] Restarting 1/1
+ ✔ Container pulseai-backend  Started                                                                0.7s 
+TD-Mac59:ceo-saturday askanshakilmulla$ docker-compose down
+WARN[0000] /Users/askanshakilmulla/Desktop/ceo-saturday/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+[+] Running 3/3
+ ✔ Container pulseai-backend             Removed                                                     0.7s 
+ ✔ Container pulseai-ollama              Removed                                                     0.2s 
+ ✔ Network ceo-saturday_pulseai-network  Removed                                                     0.2s 
+TD-Mac59:ceo-saturday askanshakilmulla$ docker-compose up
+WARN[0000] /Users/askanshakilmulla/Desktop/ceo-saturday/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+[+] Running 3/3
+ ✔ Network ceo-saturday_pulseai-network  Created                                                     0.0s 
+ ✔ Container pulseai-ollama              Created                                                     0.0s 
+ ✔ Container pulseai-backend             Created                                                     1.8s 
+
+Attaching to pulseai-backend, pulseai-ollama
+pulseai-ollama  | time=2025-11-23T12:07:26.790Z level=INFO source=routes.go:1544 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GGML_VK_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:4096 OLLAMA_DEBUG:INFO OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://0.0.0.0:11434 OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:/root/.ollama/models OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:false OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false OLLAMA_VULKAN:false ROCR_VISIBLE_DEVICES: http_proxy: https_proxy: no_proxy:]"
+pulseai-ollama  | time=2025-11-23T12:07:26.791Z level=INFO source=images.go:522 msg="total blobs: 6"
+pulseai-ollama  | time=2025-11-23T12:07:26.791Z level=INFO source=images.go:529 msg="total unused blobs removed: 0"
+pulseai-ollama  | time=2025-11-23T12:07:26.791Z level=INFO source=routes.go:1597 msg="Listening on [::]:11434 (version 0.13.0)"
+pulseai-ollama  | time=2025-11-23T12:07:26.791Z level=INFO source=runner.go:67 msg="discovering available GPUs..."
+pulseai-ollama  | time=2025-11-23T12:07:26.792Z level=INFO source=server.go:392 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --port 45879"
+pulseai-ollama  | time=2025-11-23T12:07:26.809Z level=INFO source=server.go:392 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --port 34373"
+pulseai-ollama  | time=2025-11-23T12:07:26.823Z level=INFO source=server.go:392 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --port 45707"
+pulseai-ollama  | time=2025-11-23T12:07:26.836Z level=INFO source=server.go:392 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --port 40723"
+pulseai-ollama  | time=2025-11-23T12:07:26.850Z level=INFO source=types.go:60 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="7.7 GiB" available="7.6 GiB"
+pulseai-ollama  | time=2025-11-23T12:07:26.850Z level=INFO source=routes.go:1638 msg="entering low vram mode" "total vram"="0 B" threshold="20.0 GiB"
+pulseai-backend  | 
+pulseai-backend  | > rest-express@1.0.0 dev
+pulseai-backend  | > NODE_ENV=development tsx server/index.ts
+pulseai-backend  | 
+pulseai-backend  | ✅ SQLite database connected at: /app/database/pulseai.db
+pulseai-backend  | 📊 Excel data will be saved to local SQLite database
+pulseai-backend  | 🔄 Initializing SQLite database...
+pulseai-backend  | ✅ SQLite database initialized successfully
+pulseai-backend  | ✅ Using DatabaseStorage with SQLite
+pulseai-backend  | 12:07:46 PM [express] serving on port 5000
+pulseai-backend  | 
+pulseai-backend  | A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+pulseai-backend  | 12:07:48 PM [express] POST /api/auth/login 200 in 64ms :: {"success":true,"sessionId":"session_cccb9f…
+pulseai-backend  | 12:07:48 PM [express] GET /api/questions/top 401 in 0ms :: {"error":"Unauthorized"}
+pulseai-backend  | 12:07:48 PM [express] GET /api/models 304 in 0ms :: {"models":[{"id":"llama3.2","name":"Llama 3.2 3B"…
+pulseai-backend  | 12:07:54 PM [express] POST /api/conversations 200 in 4ms :: {"id":"42b3cf48-7edd-4957-afc2-b028940126…
+pulseai-backend  | Python error: {"warning": "RAG import failed: No module named 'pdfplumber'"}
+pulseai-backend  | 
+pulseai-ollama   | [GIN] 2025/11/23 - 12:07:54 | 404 |    3.803375ms |      172.19.0.3 | POST     "/api/generate"
+pulseai-backend  | 12:07:54 PM [express] POST /api/chat 200 in 148ms
+pulseai-ollama   | [GIN] 2025/11/23 - 12:07:56 | 200 |      40.875µs |       127.0.0.1 | HEAD     "/"
+pulseai-ollama   | [GIN] 2025/11/23 - 12:07:56 | 200 |         222µs |       127.0.0.1 | GET      "/api/tags"
+
+
+v View in Docker Desktop   o View Config   w Enable Watch

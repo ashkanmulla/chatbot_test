@@ -21,8 +21,8 @@ COPY package*.json ./
 RUN npm install
 
 # Install Python dependencies
-COPY requirements.txt ./
-RUN pip3 install --no-cache-dir -r requirements.txt || echo "No requirements.txt found"
+COPY backend/requirements.txt ./requirements.txt
+RUN pip3 install --no-cache-dir -r requirements.txt
 
 # Copy application files
 COPY . .

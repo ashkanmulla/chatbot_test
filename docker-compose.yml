@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: pulseai_password
       POSTGRES_DB: pulseai_db
     ports:
-      - "5432:5432"
+      - "5433:5432"  # Changed to 5433 to avoid conflict with local PostgreSQL
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

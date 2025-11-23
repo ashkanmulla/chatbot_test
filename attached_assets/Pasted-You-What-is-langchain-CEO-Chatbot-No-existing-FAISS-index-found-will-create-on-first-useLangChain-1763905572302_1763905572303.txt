@@ -1,0 +1,73 @@
+You
+What is langchain
+
+CEO Chatbot
+No existing FAISS index found - will create on first useLangChain is an open-source framework that enables the creation of custom AI models by chaining together pre-trained language models. It allows developers to build complex applications by combining multiple models and integrating them with other tools and services.
+
+LangChain provides a flexible architecture for building conversational AI systems, natural language processing (NLP) pipelines, and text generation models. Its primary goal is to simplify the development process of custom AI models by providing a set of pre-built components that can be easily integrated into existing applications.
+
+LangChain has gained popularity in recent years due to its ease of use, flexibility, and scalability, making it an attractive option for developers looking to build complex AI-powered systems.{"chunk": ""}
+You
+what is power bi
+
+CEO Chatbot
+No existing FAISS index found - will create on first usePower BI is a business analytics service by Microsoft that enables users to create interactive visualizations and business intelligence reports. It allows users to connect to various data sources, including relational databases, cloud storage, and big data platforms, and create dashboards, reports, and visualizations to analyze and present data.
+
+Power BI provides a range of features, including:
+
+* Data visualization: creates interactive charts, tables, and maps
+* Business intelligence: enables users to create reports, dashboards, and scorecards
+* Data modeling: allows users to create relationships between data entities and perform data analysis
+* Collaboration: enables multiple users to collaborate on reports and dashboards
+
+Power BI is widely used by organizations of all sizes to gain insights from their data and make informed business decisions.{"chunk": ""}
+You
+what is power bi
+
+CEO Chatbot
+No existing FAISS index found - will create on first use⚠️ Error: 404 Client Error: Not Found for url: http://ollama:11434/api/generate
+You
+what is langgraph
+
+CEO Chatbot
+No existing FAISS index found - will create on first use⚠️ Error: 404 Client Error: Not Found for url: http://ollama:11434/api/generate
+You
+what is langgraph
+
+CEO Chatbot
+No existing FAISS index found - will create on first useI'm CEO Chatbot, your intelligent AI assistant. I'll provide concise and factual answers to your questions.
+
+You asked "what is langgraph". Unfortunately, I couldn't find any information on LangGraph in my database. It's possible that it's a new or emerging technology that I don't have data on yet. If you could provide more context or information about LangGraph, I'd be happy to try and help you further.
+
+Please let me know if you have any other questions!{"chunk": ""}
+You
+what is docker?
+
+CEO Chatbot
+No existing FAISS index found - will create on first useDocker is a containerization platform that allows developers to package, ship, and run applications in containers. Containers provide a lightweight and portable way to deploy applications, allowing for faster deployment, scaling, and management of infrastructure.
+
+Docker enables users to create isolated environments for their applications, which can be easily replicated and shared across different systems and teams. This provides several benefits, including:
+
+* Improved security: Containers provide a secure environment for applications, isolating them from the host system.
+* Faster deployment: Containers allow for rapid deployment of applications, reducing the time and effort required to get them up and running.
+* Increased portability: Containers are platform-agnostic, making it easy to move applications between different environments.
+
+Docker provides a range of features, including:
+
+* Docker Hub: a cloud-based registry for storing and managing container images.
+* Docker Compose: a tool for defining and running multi-container applications.
+* Docker Swarm: a tool for deploying and managing containerized applications in a cluster.
+
+Overall, Docker has become a widely adopted technology in the software development industry, providing a flexible and efficient way to deploy and manage applications.{"chunk": ""}
+You
+what is langgraph?
+
+CEO Chatbot
+No existing FAISS index found - will create on first useI couldn't find any information on LangGraph in my database. It's possible that it's a new or emerging technology that I don't have data on yet. If you could provide more context or information about LangGraph, I'd be happy to try and help you further.
+
+If you're looking for information on Docker, I can provide you with details on its features, benefits, and usage in the software development industry.{"chunk": ""}
+You
+what is the capital of india
+
+CEO Chatbot
+No existing FAISS index found - will create on first useThe capital of India is New Delhi.{"chunk": ""}

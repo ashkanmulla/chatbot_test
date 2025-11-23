@@ -2,6 +2,7 @@
 FAISS vector store for document embeddings and retrieval
 Enhanced with Ollama embeddings and DocumentChunk support
 """
+import sys
 import numpy as np
 import faiss
 from typing import List, Tuple, Optional, Dict, Any
@@ -215,16 +216,16 @@ class FAISSVectorStore:
                     self.documents = data['documents']
                     self.metadata = data['metadata']
                     self.embedding_dim = data['embedding_dim']
-                print(f"Loaded FAISS index with {len(self.documents)} documents, dim={self.embedding_dim}")
+                print(f"Loaded FAISS index with {len(self.documents)} documents, dim={self.embedding_dim}", file=sys.stderr)
             except Exception as e:
-                print(f"Error loading index: {e}")
+                print(f"Error loading index: {e}", file=sys.stderr)
                 # Don't create index yet - wait until we have embeddings
                 self.index = None
                 self.documents = []
                 self.metadata = []
         else:
             # No existing index - will be created on first add_documents()
-            print("No existing FAISS index found - will create on first use")
+            print("No existing FAISS index found - will create on first use", file=sys.stderr)
     
     def clear(self):
         """Clear all documents from the index"""

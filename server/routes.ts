@@ -19,7 +19,8 @@ function mapModelName(friendlyName: string): string {
   const modelMap: Record<string, string> = {
     "llama3.2": "llama3.2:latest",
     "llama3.1": "llama3.1:latest",
-    "gpt-oss-120b": "gpt-oss-120b:latest",
+    "gpt-oss-120b": "gpt-oss:120b",  // OpenAI GPT-OSS 120B
+    "gpt-oss-20b": "gpt-oss:20b",    // OpenAI GPT-OSS 20B (faster, lighter)
     "deepseek-r1": "deepseek-r1:latest",
   };
   
@@ -74,9 +75,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           provider: "ollama"
         },
         {
+          id: "gpt-oss-20b",
+          name: "GPT OSS 20B",
+          description: "OpenAI's reasoning model (requires 16GB RAM, ~14GB download)",
+          provider: "ollama"
+        },
+        {
           id: "gpt-oss-120b",
           name: "GPT OSS 120B",
-          description: "Powerful open-source model for complex reasoning",
+          description: "Most powerful reasoning model (requires 80GB RAM, ~65GB download)",
           provider: "ollama"
         },
         {

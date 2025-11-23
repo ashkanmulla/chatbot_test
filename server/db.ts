@@ -16,6 +16,9 @@ const dbPath = path.join(dbDir, "pulseai.db");
 // Create SQLite connection
 const sqlite = new Database(dbPath);
 
+// Enable WAL mode for better concurrent access (critical for 10k+ file ingestion)
+sqlite.pragma('journal_mode = WAL');
+
 // Enable foreign keys
 sqlite.pragma('foreign_keys = ON');
 

@@ -597,7 +597,7 @@ export async function initializeStorage(): Promise<IStorage> {
   try {
     if (db) {
       storageInstance = new DatabaseStorage();
-      console.log("✅ Using DatabaseStorage with PostgreSQL");
+      console.log("✅ Using DatabaseStorage with SQLite");
     } else {
       storageInstance = new MemStorage();
       console.log("✅ Using MemStorage (in-memory mode)");

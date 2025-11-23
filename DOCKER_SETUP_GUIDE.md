@@ -1,4 +1,14 @@
-# 🚀 PulseAI Chatbot - Complete Docker Setup Guide for VS Code
+# 🚀 PulseAI Chatbot - Complete Docker Setup Guide (SQLite + Local AI)
+
+## 🎯 What Changed: Now Using SQLite!
+
+**✅ NO MORE PostgreSQL port conflicts!**  
+**✅ NO MORE database configuration!**  
+**✅ Simple local file-based database!**
+
+Your Excel data is saved to: `database/pulseai.db` (automatically created)
+
+---
 
 ## 📋 Prerequisites
 
@@ -71,21 +81,21 @@ Or:
 
    ```env
    # ===== REQUIRED SETTINGS =====
-   DATABASE_URL=postgresql://pulseai:pulseai_password@postgres:5432/pulseai_db
    SESSION_SECRET=your-random-secret-key-12345
    OLLAMA_HOST=http://ollama:11434
    
    # ===== OPTIONAL CLOUD API KEYS =====
    # Leave empty to use only local Ollama models
-   OPENAI_API_KEY=sk-...your-key-here...  # For GPT-4.1
-   GEMINI_API_KEY=...your-key-here...     # For Gemini 2.5 Pro
+   OPENAI_API_KEY=  # For GPT-4.1
+   GEMINI_API_KEY=  # For Gemini 2.5 Pro
    ```
 
 3. **Notes**:
+   - ✅ **SQLite database - No configuration needed!**
+   - ✅ Database file automatically created at: `database/pulseai.db`
    - ✅ Local Ollama models work WITHOUT any API keys
    - ⚠️ GPT-4.1 requires `OPENAI_API_KEY` from [platform.openai.com](https://platform.openai.com/api-keys)
    - ⚠️ Gemini requires `GEMINI_API_KEY` from [aistudio.google.com](https://aistudio.google.com/app/apikey)
-   - 🔒 Change `SESSION_SECRET` to a random string for security
 
 ---
 
@@ -100,18 +110,19 @@ docker-compose up --build
 
 **What happens during startup:**
 
-1. **PostgreSQL container** starts (15-30 seconds)
-2. **Ollama container** starts and downloads models (10-20 minutes first time):
+1. **Ollama container** starts and downloads models (10-20 minutes first time):
    - Llama 3.2 3B (~2GB)
    - Llama 3.1 8B (~4.5GB)
    - GPT-OSS 120B (~70GB - if available)
    - DeepSeek R1 8B (~4.5GB)
-3. **Backend container** starts Node.js + Python services
+2. **Backend container** starts Node.js + Python services
+3. **SQLite database** automatically created at `database/pulseai.db`
 
 **Expected output:**
 ```
-✅ PostgreSQL database connected
-✅ Using DatabaseStorage with PostgreSQL
+✅ SQLite database connected at: /path/to/database/pulseai.db
+📊 Excel data will be saved to local SQLite database
+✅ SQLite database initialized successfully
 [express] serving on port 5000
 ```
 
@@ -153,15 +164,17 @@ docker exec -it pulseai-ollama ollama list
 
 ## 🧪 Testing the Setup
 
-### Test 1: Check Database Connection
+### Test 1: Check SQLite Database
 
 In VS Code terminal:
 
 ```bash
-docker exec -it pulseai-postgres psql -U pulseai -d pulseai_db -c "SELECT version();"
-```
+# Check database file exists
+ls -lh database/
 
-Expected: PostgreSQL version information
+# Expected output:
+# pulseai.db (size should be >50KB if tables are created)
+```
 
 ---
 
@@ -185,12 +198,15 @@ Expected: List of downloaded models (llama3.2, llama3.1, etc.)
 
 ---
 
-### Test 4: Test SQL Traceability (CRITICAL!)
+### Test 4: Test Excel Upload & SQL Traceability (CRITICAL!)
 
-1. In the chat, ask: **"Show me total revenue from database"**
-2. **Check for thinking indicators** with SQL queries
-3. **Verify**: Response should show database query results (even if empty)
-4. **Goal**: Strict database-only answers, zero hallucination!
+1. Create a simple Excel file with test data
+2. Click "+" button → "Upload Document"
+3. Upload the Excel file
+4. Ask: **"Show me data from the uploaded file"**
+5. **Check for thinking indicators** with SQL queries
+6. **Verify**: Response should show database query results
+7. **Goal**: Strict database-only answers, zero hallucination!
 
 ---
 
@@ -198,12 +214,12 @@ Expected: List of downloaded models (llama3.2, llama3.1, etc.)
 
 ```
 docker-compose.yml          # Container orchestration
-├── postgres (port 5432)    # PostgreSQL database
 ├── ollama (port 11434)     # Local LLM server
 └── backend (port 5000)     # Node.js + Python services
     ├── Express API
     ├── Vite frontend
-    └── Python chat_handler.py
+    ├── Python chat_handler.py
+    └── SQLite database (database/pulseai.db)
 ```
 
 ---
@@ -231,19 +247,22 @@ ports:
 
 ---
 
-### Issue 2: "Cannot connect to database"
+### Issue 2: "Database not initialized"
 
-**Solution**: Check database health
+**Solution**: Check initialization logs
 
 ```bash
-# Check if Postgres is healthy
-docker ps
+# View backend logs
+docker-compose logs backend | grep -i "database"
 
-# Restart database
-docker-compose restart postgres
+# Should see:
+# ✅ SQLite database connected at: ...
+# ✅ SQLite database initialized successfully
+```
 
-# View logs
-docker-compose logs postgres
+If not, restart:
+```bash
+docker-compose restart backend
 ```
 
 ---
@@ -318,20 +337,21 @@ docker-compose logs -f backend
 
 ---
 
-### Database Operations
+### Database Operations (SQLite)
 
 ```bash
-# Access PostgreSQL shell
-docker exec -it pulseai-postgres psql -U pulseai -d pulseai_db
+# Access SQLite database
+docker exec -it pulseai-backend sqlite3 database/pulseai.db
 
 # Run SQL query
-docker exec -it pulseai-postgres psql -U pulseai -d pulseai_db -c "SELECT * FROM users;"
+docker exec -it pulseai-backend sqlite3 database/pulseai.db "SELECT * FROM users;"
 
 # Backup database
-docker exec -it pulseai-postgres pg_dump -U pulseai pulseai_db > backup.sql
+docker cp pulseai-backend:/app/database/pulseai.db ./backup.db
 
 # Restore database
-cat backup.sql | docker exec -i pulseai-postgres psql -U pulseai -d pulseai_db
+docker cp ./backup.db pulseai-backend:/app/database/pulseai.db
+docker-compose restart backend
 ```
 
 ---
@@ -355,13 +375,12 @@ curl http://localhost:11434/api/tags
 
 When deploying to production:
 
-1. **Change database credentials** in `docker-compose.yml`
-2. **Set strong SESSION_SECRET** in `.env`
-3. **Use PostgreSQL volume backups**
-4. **Enable HTTPS** with reverse proxy (nginx/Traefik)
-5. **Set NODE_ENV=production**
-6. **Configure firewall rules**
-7. **Monitor container health** with Docker healthchecks
+1. **Set strong SESSION_SECRET** in `.env`
+2. **Backup SQLite database** regularly
+3. **Enable HTTPS** with reverse proxy (nginx/Traefik)
+4. **Set NODE_ENV=production**
+5. **Configure firewall rules**
+6. **Monitor container health** with Docker healthchecks
 
 ---
 
@@ -400,7 +419,7 @@ When deploying to production:
 
 - **Ollama Documentation**: https://ollama.ai/
 - **Docker Compose Guide**: https://docs.docker.com/compose/
-- **PostgreSQL Docs**: https://www.postgresql.org/docs/
+- **SQLite Documentation**: https://www.sqlite.org/docs.html
 - **VS Code Docker Extension**: https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker
 
 ---
@@ -425,11 +444,13 @@ PulseAI Chatbot is configured to:
 
 ## 💪 You're All Set!
 
-**PulseAI Chatbot is now running in Docker!**
+**PulseAI Chatbot is now running with SQLite in Docker!**
 
 Access it at: **http://localhost:5000**
 
 Login: `askan` / `askan`
+
+**Database**: `database/pulseai.db` (automatically created)
 
 **Need help?** Check the troubleshooting section above or review the logs:
 ```bash

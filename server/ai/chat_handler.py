@@ -152,7 +152,9 @@ def stream_ollama_response(prompt: str, model: str = "llama3.2:latest", timeout:
                     if "response" in chunk_data:
                         chunk_text = chunk_data["response"]
                         full_response += chunk_text
-                        yield chunk_text
+                        # Only yield non-empty chunks
+                        if chunk_text:
+                            yield chunk_text
                     
                     if chunk_data.get("done", False):
                         break

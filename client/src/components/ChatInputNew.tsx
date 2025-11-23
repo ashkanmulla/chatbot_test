@@ -125,18 +125,19 @@ export default function ChatInputNew({
             data-testid="file-input"
           />
           <div className="relative flex items-center gap-1.5 md:gap-2 bg-background rounded-full border border-border shadow-sm px-3 md:px-4 py-2 sm:py-2.5 lg:py-3 focus-within:border-primary transition-colors">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  className="h-8 w-8 rounded-full"
-                  data-testid="button-menu"
-                >
-                  <Plus size={20} />
-                </Button>
-              </DropdownMenuTrigger>
+            {!disabled && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="h-8 w-8 rounded-full"
+                    data-testid="button-menu"
+                  >
+                    <Plus size={20} />
+                  </Button>
+                </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-52">
                 <DropdownMenuItem
                   onClick={() => fileInputRef.current?.click()}
@@ -220,6 +221,7 @@ export default function ChatInputNew({
                 </DropdownMenuSub>
               </DropdownMenuContent>
             </DropdownMenu>
+            )}
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}

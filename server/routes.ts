@@ -320,7 +320,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         buffer = lines.pop() || ""; // Keep incomplete line in buffer
         
         for (const line of lines) {
-          if (!line.trim()) continue;
+          // Skip only completely empty lines, preserve whitespace-only lines (spaces, newlines, etc.)
+          if (line.length === 0) continue;
           
           // Try to parse as JSON (reasoning events or Ollama response)
           try {
@@ -331,11 +332,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             } else if (jsonData.response || jsonData.chunk || jsonData.message) {
               // Extract actual content from Ollama or handler response
               const content = jsonData.response || jsonData.chunk || jsonData.message;
-              assistantResponse += content;
-              res.write(`data: ${JSON.stringify({ chunk: content })}\n\n`);
+              // Skip only completely empty strings (but preserve whitespace like spaces/newlines)
+              if (content !== undefined && content !== null && content.length > 0) {
+                assistantResponse += content;
+                res.write(`data: ${JSON.stringify({ chunk: content })}\n\n`);
+              }
             } else {
-              // Unknown JSON structure, send as is
-              res.write(`data: ${JSON.stringify({ chunk: line })}\n\n`);
+              // Unknown JSON structure, send as is (if not empty)
+              if (line.length > 0) {
+                res.write(`data: ${JSON.stringify({ chunk: line })}\n\n`);
+              }
             }
           } catch {
             // Not JSON, send as regular chunk

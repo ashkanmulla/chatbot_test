@@ -1,27 +1,7 @@
-# PulseAI Chatbot - Docker Compose (Hybrid Local + Cloud AI)
+# PulseAI Chatbot - Docker Compose (SQLite + Hybrid Local/Cloud AI)
 version: '3.8'
 
 services:
-  # PostgreSQL Database
-  postgres:
-    image: postgres:15-alpine
-    container_name: pulseai-postgres
-    environment:
-      POSTGRES_USER: pulseai
-      POSTGRES_PASSWORD: pulseai_password
-      POSTGRES_DB: pulseai_db
-    ports:
-      - "5433:5432"  # Changed to 5433 to avoid conflict with local PostgreSQL
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pulseai"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - pulseai-network
-
   # Ollama Service (Local LLMs)
   ollama:
     image: ollama/ollama:latest
@@ -46,21 +26,13 @@ services:
     networks:
       - pulseai-network
 
-  # PulseAI Backend (Node.js Express + Python Chat Handler)
+  # PulseAI Backend (Node.js Express + Python + SQLite)
   backend:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: pulseai-backend
     environment:
-      # Database Configuration
-      DATABASE_URL: postgresql://pulseai:pulseai_password@postgres:5432/pulseai_db
-      PGHOST: postgres
-      PGPORT: 5432
-      PGUSER: pulseai
-      PGPASSWORD: pulseai_password
-      PGDATABASE: pulseai_db
-      
       # Session Security
       SESSION_SECRET: ${SESSION_SECRET:-please-change-this-in-production-12345}
       
@@ -80,10 +52,8 @@ services:
       - .:/app
       - /app/node_modules
       - /app/.npm
-      - app_data:/app/database
+      - sqlite_data:/app/database
     depends_on:
-      postgres:
-        condition: service_healthy
       ollama:
         condition: service_healthy
     networks:
@@ -91,11 +61,9 @@ services:
     command: npm run dev
 
 volumes:
-  postgres_data:
-    driver: local
   ollama_data:
     driver: local
-  app_data:
+  sqlite_data:
     driver: local
 
 networks:

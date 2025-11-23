@@ -1,21 +1,29 @@
-import { Pool, neonConfig } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import ws from "ws";
+import { drizzle } from 'drizzle-orm/better-sqlite3';
+import Database from 'better-sqlite3';
 import * as schema from "@shared/schema";
+import path from "path";
+import fs from "fs";
 
-neonConfig.webSocketConstructor = ws;
-
-// Database is optional - can run without it using in-memory storage
-let pool: Pool | null = null;
-let db: ReturnType<typeof drizzle> | null = null;
-
-if (process.env.DATABASE_URL) {
-  pool = new Pool({ connectionString: process.env.DATABASE_URL });
-  db = drizzle({ client: pool, schema });
-  console.log("✅ PostgreSQL database connected");
-} else {
-  console.log("⚠️  Running without database - using in-memory storage only");
-  console.log("   Data will be lost when server restarts!");
+// Ensure database directory exists
+const dbDir = path.join(process.cwd(), "database");
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
 }
 
-export { pool, db };
+// SQLite database file path
+const dbPath = path.join(dbDir, "pulseai.db");
+
+// Create SQLite connection
+const sqlite = new Database(dbPath);
+
+// Enable foreign keys
+sqlite.pragma('foreign_keys = ON');
+
+// Create Drizzle instance
+export const db = drizzle(sqlite, { schema });
+
+console.log("✅ SQLite database connected at:", dbPath);
+console.log("📊 Excel data will be saved to local SQLite database");
+
+// Export null pool for compatibility with existing code
+export const pool = null;

@@ -8,8 +8,8 @@ from typing import List, Dict, Any, Optional, Tuple
 from rank_bm25 import BM25Okapi
 from dataclasses import dataclass
 
-from .document_processor import DocumentChunk
-from .vector_store import SearchResult, FAISSVectorStore, OllamaEmbeddings
+from document_processor import DocumentChunk
+from vector_store import SearchResult, FAISSVectorStore, OllamaEmbeddings
 
 
 @dataclass

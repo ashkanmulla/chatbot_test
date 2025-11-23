@@ -18,7 +18,7 @@ export default function ChatMessageNew({
 
   return (
     <div
-      className={`group w-full ${isUser ? "bg-background" : "bg-muted"}`}
+      className={`group w-full ${isUser ? "bg-transparent" : "bg-transparent"}`}
       data-testid={`message-${role}`}
     >
       <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 md:py-6">

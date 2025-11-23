@@ -29,10 +29,16 @@ class OllamaEmbeddings:
         Initialize Ollama embeddings
         
         Args:
-            base_url: Ollama API base URL
+            base_url: Ollama API base URL (overridden by OLLAMA_HOST env var)
             model: Model to use for embeddings (nomic-embed-text recommended)
         """
-        self.base_url = base_url
+        # Prefer environment variable (Docker: http://ollama:11434, Local: http://localhost:11434)
+        env_host = os.environ.get("OLLAMA_HOST")
+        if env_host:
+            self.base_url = env_host.rstrip("/")
+        else:
+            self.base_url = base_url.rstrip("/")
+        
         self.model = model
         self.embedding_dim = None
     

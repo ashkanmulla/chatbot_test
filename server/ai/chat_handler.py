@@ -125,7 +125,10 @@ def stream_ollama_response(prompt: str, model: str = "llama3.2", timeout: int = 
         return
     
     try:
-        url = "http://localhost:11434/api/generate"
+        # Read Ollama base URL from environment (Docker: http://ollama:11434, Local: http://localhost:11434)
+        ollama_host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+        url = f"{ollama_host}/api/generate"
+        
         data = {
             "model": model,
             "prompt": prompt,

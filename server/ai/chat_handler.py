@@ -9,6 +9,14 @@ import json
 import os
 from typing import List, Dict, Optional
 
+# Try to import requests for Ollama API calls
+try:
+    import requests
+    REQUESTS_AVAILABLE = True
+except ImportError:
+    REQUESTS_AVAILABLE = False
+    print(json.dumps({"warning": "requests library not installed - Ollama features disabled"}), file=sys.stderr, flush=True)
+
 # Fast-path responses for common greetings (instant, no AI needed)
 FAST_RESPONSES = {
     "hi": "Hello! I'm your CEO Analytics Chatbot. I can help you analyze your Excel data with 100% accuracy - all numbers come directly from your database. What would you like to know?",
@@ -110,9 +118,13 @@ def format_conversation_context(history: List[Dict]) -> str:
 
 def stream_ollama_response(prompt: str, model: str = "llama3.2", timeout: int = 30):
     """Stream response from Ollama with timeout"""
+    # Check if requests library is available
+    if not REQUESTS_AVAILABLE:
+        error_msg = "⚠️ Python 'requests' library not installed. To enable AI responses:\n\n1. Install: pip install requests\n2. Or run in Docker where dependencies are pre-installed\n\nSee DOCKER_SETUP_GUIDE.md for detailed instructions."
+        yield error_msg
+        return
+    
     try:
-        import requests
-        
         url = "http://localhost:11434/api/generate"
         data = {
             "model": model,
@@ -284,7 +296,9 @@ def main():
     
     # Check if message needs SQL database query
     sql_context = ""
-    if detect_needs_sql(message):
+    needs_sql = detect_needs_sql(message)
+    
+    if needs_sql:
         print(json.dumps({
             "reasoning": "💾 Query requires database access - preparing SQL queries...",
             "step_type": "sql_detected"
@@ -305,6 +319,23 @@ def main():
                     sql_context_parts.append(f"Data: {json.dumps(results_data['rows'], indent=2)}\n")
             
             sql_context = "\n".join(sql_context_parts)
+        else:
+            # 🛑 HARD STOP: Query needs SQL but no data available - refuse to proceed
+            print(json.dumps({
+                "reasoning": "❌ No database data available for this query",
+                "step_type": "sql_unavailable"
+            }), flush=True)
+            
+            deterministic_msg = (
+                "I need data to answer this question, but no database results are available.\n\n"
+                "To get accurate insights:\n"
+                "1. Upload your Excel files using the '+' button → 'Upload Document'\n"
+                "2. Wait for processing to complete\n"
+                "3. Ask your question again\n\n"
+                "I only provide answers based on your actual data - no estimates or guesses."
+            )
+            print(json.dumps({"chunk": deterministic_msg}), flush=True)
+            return
     
     # Search uploaded documents (RAG) with user isolation
     doc_context = search_documents(message, user_id=user_id, top_k=5)

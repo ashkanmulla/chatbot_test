@@ -1,0 +1,70 @@
+
+PulseAI Chatbot
+PulseAI
+
+
+New chat
+
+Search chats
+Recent
+
+
+Hi
+
+A
+Askan Mulla
+CEO Chatbot
+Using: Llama 3.2 3B
+Change model
+Welcome Shaista
+
+
+You
+Hi
+
+CEO Chatbot
+Hello! I'm your CEO Analytics Chatbot. I can help you analyze your Excel data with 100% accuracy - all numbers come directly from your database. What would you like to know?
+You
+How are you
+
+CEO Chatbot
+I'm functioning within optimal parameters, ready to assist with any business or general knowledge queries. How can I support you today?{"chunk": ""}
+You
+What is langchain
+
+CEO Chatbot
+Langchain is an open-source Python library that enables the creation of custom AI models and interfaces for various applications, such as chatbots, question-answering systems, and more. It allows developers to build complex AI models using a modular architecture, making it easier to integrate and deploy these models in different contexts.
+
+Langchain provides a range of tools and APIs for tasks like text generation, sentiment analysis, and entity recognition, among others. Its primary goal is to facilitate the development of more sophisticated and adaptable AI systems by providing a flexible framework for building custom models.
+
+Would you like me to provide more information on Langchain or help with anything else?{"chunk": ""}
+You
+what is langgraph?
+
+CEO Chatbot
+I'm not familiar with "langgraph." It's possible that it's a new or emerging technology, or it may be a misspelling or variation of another term. Can you please provide more context or information about what langgraph refers to? I'll do my best to help you understand its meaning and potential applications.{"chunk": ""}
+You
+what is langsmith
+
+CEO Chatbot
+I'm not familiar with "langsmith." It's possible that it's a new or emerging technology, or it may be a misspelling or variation of another term. Can you please provide more context or information about what langsmith refers to? I'll do my best to help you understand its meaning and potential applications.{"chunk": ""}
+You
+what is langchaain
+
+CEO Chatbot
+⚠️ Error: 500 Server Error: Internal Server Error for url: http://ollama:11434/api/generate
+You
+what is capital of india
+
+CEO Chatbot
+⚠️ Error: 404 Client Error: Not Found for url: http://ollama:11434/api/generate
+You
+what is capital of india
+
+CEO Chatbot
+The capital of India is New Delhi.{"chunk": ""}
+
+Ask anything
+
+
+CEO Chatbot can make mistakes. Check important info.

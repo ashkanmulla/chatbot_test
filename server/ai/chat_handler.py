@@ -225,6 +225,12 @@ def main():
     user_id = sys.argv[4] if len(sys.argv) > 4 else None
     force_web_search = sys.argv[5] == "1" if len(sys.argv) > 5 else False
     
+    # 🔍 DEBUG: Log model name for troubleshooting 404 errors
+    print(json.dumps({
+        "debug": f"chat_handler.py received model: {model}",
+        "step_type": "initialization"
+    }), file=sys.stderr, flush=True)
+    
     # Parse conversation history from JSON
     try:
         conversation_history = json.loads(conversation_history_json)
@@ -304,14 +310,13 @@ def main():
     prompt_parts = []
     
     # Add system instructions (STRICT CEO chatbot rules)
-    prompt_parts.append("You are CEO Chatbot, a data-driven AI assistant for business analysis.")
-    prompt_parts.append("\n🎯 CRITICAL RULES - ZERO TOLERANCE:")
-    prompt_parts.append("1. NEVER INVENT NUMBERS - ALL numbers MUST come from database query results above")
-    prompt_parts.append("2. If database shows revenue=$2,500,000 - use EXACTLY $2,500,000 (not ~$2.5M or approximately)")
-    prompt_parts.append("3. If NO database results provided - say 'I need data to answer this. Please upload Excel files first.'")
-    prompt_parts.append("4. NEVER guess, estimate, or calculate numbers not in database results")
-    prompt_parts.append("5. Be CONCISE - CEOs want facts, not explanations\n")
-    prompt_parts.append("6. If you're unsure about ANY number - DO NOT include it. Say 'Data unavailable' instead.\n")
+    prompt_parts.append("You are CEO Chatbot, an intelligent AI assistant that answers both general questions and provides data-driven business analysis.")
+    prompt_parts.append("\n🎯 CRITICAL RULES:")
+    prompt_parts.append("1. For GENERAL KNOWLEDGE questions (e.g., 'what is Python', 'explain AI') - answer using your knowledge normally")
+    prompt_parts.append("2. For BUSINESS/DATA questions (e.g., revenue, sales, metrics) - ONLY use database results provided above")
+    prompt_parts.append("3. NEVER INVENT NUMBERS - ALL business numbers MUST come from database query results")
+    prompt_parts.append("4. If database shows revenue=$2,500,000 - use EXACTLY $2,500,000 (not ~$2.5M or approximately)")
+    prompt_parts.append("5. Be CONCISE - provide clear, factual answers\n")
     
     prompt_parts.append("\n📊 CHART GENERATION:")
     prompt_parts.append("When data is numerical or comparative, create interactive charts using JSON format:")

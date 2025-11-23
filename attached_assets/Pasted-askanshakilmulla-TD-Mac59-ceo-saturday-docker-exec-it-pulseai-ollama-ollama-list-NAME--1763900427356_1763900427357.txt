@@ -1,0 +1,59 @@
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-ollama ollama list
+NAME               ID              SIZE      MODIFIED       
+llama3.2:latest    a80c4f17acd5    2.0 GB    12 minutes ago    
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-ollama curl -X POST http://localhost:11434/api/generate -d '{"model":"llama3.2","prompt":"Hello","stream":false}'
+OCI runtime exec failed: exec failed: unable to start container process: exec: "curl": executable file not found in $PATH: unknown
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-ollama ollama show llama3.2
+  Model
+    architecture        llama     
+    parameters          3.2B      
+    context length      131072    
+    embedding length    3072      
+    quantization        Q4_K_M    
+
+  Capabilities
+    completion    
+    tools         
+
+  Parameters
+    stop    "<|start_header_id|>"    
+    stop    "<|end_header_id|>"      
+    stop    "<|eot_id|>"             
+
+  License
+    LLAMA 3.2 COMMUNITY LICENSE AGREEMENT                 
+    Llama 3.2 Version Release Date: September 25, 2024    
+    ...                                                   
+
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-backend env | grep OLLAMA
+OLLAMA_HOST=http://ollama:11434
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-backend curl http://ollama:11434/api/tags 
+{"models":[{"name":"llama3.2:latest","model":"llama3.2:latest","modified_at":"2025-11-23T12:06:46.301935005Z","size":2019393189,"digest":"a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72","details":{"parent_model":"","format":"gguf","family":"llama","families":["llama"],"parameter_size":"3.2B","quantization_level":"Q4_K_M"}}]}%                                                                               
+askanshakilmulla@TD-Mac59 ceo-saturday % docker-compose restart backend
+
+
+WARN[0000] /Users/askanshakilmulla/Desktop/ceo-saturday/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+[+] Restarting 1/1
+ ✔ Container pulseai-backend  Started                                                                0.8s 
+askanshakilmulla@TD-Mac59 ceo-saturday % echo "=== Ollama Models ==="
+docker exec -it pulseai-ollama ollama list
+
+echo "=== Test Ollama API ==="
+docker exec -it pulseai-ollama curl -X POST http://localhost:11434/api/generate \
+  -d '{"model":"llama3.2","prompt":"Test","stream":false}' 2>&1
+
+echo "=== Backend Environment ==="
+docker exec -it pulseai-backend env | grep OLLAMA
+
+echo "=== Network Test ==="
+docker exec -it pulseai-backend curl http://ollama:11434/api/tags 2>&1
+=== Ollama Models ===
+NAME               ID              SIZE      MODIFIED       
+llama3.2:latest    a80c4f17acd5    2.0 GB    13 minutes ago    
+=== Test Ollama API ===
+OCI runtime exec failed: exec failed: unable to start container process: exec: "curl": executable file not found in $PATH: unknown
+=== Backend Environment ===
+OLLAMA_HOST=http://ollama:11434
+=== Network Test ===
+{"models":[{"name":"llama3.2:latest","model":"llama3.2:latest","modified_at":"2025-11-23T12:06:46.301935005Z","size":2019393189,"digest":"a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72","details":{"parent_model":"","format":"gguf","family":"llama","families":["llama"],"parameter_size":"3.2B","quantization_level":"Q4_K_M"}}]}%                                                                               
+askanshakilmulla@TD-Mac59 ceo-saturday % 

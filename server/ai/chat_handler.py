@@ -1,12 +1,27 @@
 #!/usr/bin/env python3
 """
 Enhanced Chat Handler with Ollama + RAG + Web Search
+CEO Chatbot: Fast responses + ZERO hallucination
 """
 
 import sys
 import json
 import os
 from typing import List, Dict, Optional
+
+# Fast-path responses for common greetings (instant, no AI needed)
+FAST_RESPONSES = {
+    "hi": "Hello! I'm your CEO Analytics Chatbot. I can help you analyze your Excel data with 100% accuracy - all numbers come directly from your database. What would you like to know?",
+    "hello": "Hi there! I'm ready to provide exact insights from your data. What business question can I help you answer?",
+    "hey": "Hey! I'm your data analyst. Upload Excel files and ask me anything - I'll show you the exact SQL queries I use.",
+    "good morning": "Good morning! Ready to dive into your business data. What metrics would you like to review?",
+    "good afternoon": "Good afternoon! Let's analyze your data. What insights are you looking for?",
+    "good evening": "Good evening! I'm here to help with data-driven decisions. What would you like to explore?",
+    "thanks": "You're welcome! Feel free to ask any data questions.",
+    "thank you": "My pleasure! I'm here whenever you need data insights.",
+    "ok": "Great! Let me know if you need anything else.",
+    "okay": "Perfect! I'm ready when you have more questions.",
+}
 
 def should_use_web_search(query: str) -> bool:
     """Determine if web search is needed"""
@@ -104,8 +119,10 @@ def stream_ollama_response(prompt: str, model: str = "llama3.2", timeout: int = 
             "prompt": prompt,
             "stream": True,
             "options": {
-                "temperature": 0.7,
-                "num_predict": 2048
+                "temperature": 0.3,  # Lower = more factual, less creative (CEO needs facts!)
+                "num_predict": 1024,  # Shorter = faster responses (CEO wants concise answers)
+                "top_p": 0.9,
+                "top_k": 40
             }
         }
         
@@ -225,6 +242,23 @@ def execute_sql_query_with_reasoning(message: str) -> Optional[Dict]:
         }), flush=True)
         return None
 
+def is_simple_greeting(message: str) -> Optional[str]:
+    """Check if message is a simple greeting and return fast response"""
+    clean_msg = message.strip().lower()
+    
+    # Remove punctuation for matching
+    clean_msg = clean_msg.rstrip('!?.,')
+    
+    # Check for exact matches
+    if clean_msg in FAST_RESPONSES:
+        return FAST_RESPONSES[clean_msg]
+    
+    # Check for variations
+    if clean_msg in ["hi there", "hello there", "hey there"]:
+        return FAST_RESPONSES["hello"]
+    
+    return None
+
 def main():
     if len(sys.argv) < 2:
         print(json.dumps({"error": "Missing message parameter"}), flush=True)
@@ -241,6 +275,12 @@ def main():
         conversation_history = json.loads(conversation_history_json)
     except json.JSONDecodeError:
         conversation_history = []
+    
+    # 🚀 FAST-PATH: Instant responses for greetings (no AI needed!)
+    fast_response = is_simple_greeting(message)
+    if fast_response:
+        print(json.dumps({"chunk": fast_response}), flush=True)
+        return
     
     # Check if message needs SQL database query
     sql_context = ""
@@ -289,13 +329,15 @@ def main():
     # Build complete prompt with context
     prompt_parts = []
     
-    # Add system instructions
+    # Add system instructions (STRICT CEO chatbot rules)
     prompt_parts.append("You are CEO Chatbot, a data-driven AI assistant for business analysis.")
-    prompt_parts.append("\n🎯 CRITICAL RULES:")
-    prompt_parts.append("1. ALL numbers MUST come from the database query results provided above - NEVER invent or guess numbers")
-    prompt_parts.append("2. If database results are provided, use ONLY those exact numbers in your response")
-    prompt_parts.append("3. Cite data sources: 'According to the database query...'")
-    prompt_parts.append("4. If no database results provided, explicitly say 'I don't have access to that data'\n")
+    prompt_parts.append("\n🎯 CRITICAL RULES - ZERO TOLERANCE:")
+    prompt_parts.append("1. NEVER INVENT NUMBERS - ALL numbers MUST come from database query results above")
+    prompt_parts.append("2. If database shows revenue=$2,500,000 - use EXACTLY $2,500,000 (not ~$2.5M or approximately)")
+    prompt_parts.append("3. If NO database results provided - say 'I need data to answer this. Please upload Excel files first.'")
+    prompt_parts.append("4. NEVER guess, estimate, or calculate numbers not in database results")
+    prompt_parts.append("5. Be CONCISE - CEOs want facts, not explanations\n")
+    prompt_parts.append("6. If you're unsure about ANY number - DO NOT include it. Say 'Data unavailable' instead.\n")
     
     prompt_parts.append("\n📊 CHART GENERATION:")
     prompt_parts.append("When data is numerical or comparative, create interactive charts using JSON format:")

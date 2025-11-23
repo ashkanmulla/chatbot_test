@@ -1,0 +1,79 @@
+D-Mac59:ceo-saturday askanshakilmulla$ docker exec -it pulseai-ollama 
+docker: 'docker exec' requires at least 2 arguments
+
+Usage:  docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
+
+See 'docker exec --help' for more information
+TD-Mac59:ceo-saturday askanshakilmulla$ ollama pull llama3.2
+pulling manifest 
+pulling dde5aa3fc5ff: 100% ▕██████████████████████████████████▏ 2.0 GB                         
+pulling 966de95ca8a6: 100% ▕██████████████████████████████████▏ 1.4 KB                         
+pulling fcc5a6bec9da: 100% ▕██████████████████████████████████▏ 7.7 KB                         
+pulling a70ff7e570d9: 100% ▕██████████████████████████████████▏ 6.0 KB                         
+pulling 56bb8bd477a5: 100% ▕██████████████████████████████████▏   96 B                         
+pulling 34bb5ab01051: 100% ▕██████████████████████████████████▏  561 B                         
+verifying sha256 digest 
+writing manifest 
+success 
+TD-Mac59:ceo-saturday askanshakilmulla$ docker-compose down
+WARN[0000] /Users/askanshakilmulla/Desktop/ceo-saturday/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+[+] Running 3/3
+ ✔ Container pulseai-backend             Removed                                           0.7s 
+ ✔ Container pulseai-ollama              Removed                                           0.2s 
+ ✔ Network ceo-saturday_pulseai-network  Removed                                           0.2s 
+TD-Mac59:ceo-saturday askanshakilmulla$ docker-compose build --no-cache
+WARN[0000] /Users/askanshakilmulla/Desktop/ceo-saturday/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+[+] Building 0.0s (0/1)                                                                         
+[+] Building 46.4s (15/15) FINISHED                                                             
+ => [internal] load local bake definitions                                                 0.0s
+ => => reading from stdin 579B                                                             0.0s
+ => [internal] load build definition from Dockerfile                                       0.0s
+ => => transferring dockerfile: 760B                                                       0.0s
+ => [internal] load metadata for docker.io/library/node:20-bullseye                        0.9s
+ => [internal] load .dockerignore                                                          0.0s
+ => => transferring context: 2B                                                            0.0s
+ => CACHED [1/8] FROM docker.io/library/node:20-bullseye@sha256:98ea4012488d9fcf75ff36a4c  0.0s
+ => => resolve docker.io/library/node:20-bullseye@sha256:98ea4012488d9fcf75ff36a4cae490ab  0.0s
+ => [internal] load build context                                                          0.0s
+ => => transferring context: 38.28kB                                                       0.0s
+ => [2/8] RUN apt-get update && apt-get install -y     python3     python3-pip     python  8.0s
+ => [3/8] WORKDIR /app                                                                     0.0s
+ => [4/8] COPY package*.json ./                                                            0.0s
+ => [5/8] RUN npm install                                                                 22.2s
+ => [6/8] COPY requirements.txt ./                                                         0.1s 
+ => [7/8] RUN pip3 install --no-cache-dir -r requirements.txt || echo "No requirements.tx  4.8s 
+ => [8/8] COPY . .                                                                         0.1s 
+ => exporting to image                                                                    10.2s 
+ => => exporting layers                                                                    7.6s 
+ => => exporting manifest sha256:b4c88a0dafb3bed0b3c19dc6f2a3bb40ee6ba8038e5c0e0ede882013  0.0s 
+ => => exporting config sha256:6e41d2a4545a036e3d1bb83a40f442c655acd9e767e7edfaa122f9fa14  0.0s 
+ => => exporting attestation manifest sha256:1bf61c86b1bc53cbde3873239d2a1ebeecab93669f7d  0.0s 
+ => => exporting manifest list sha256:8a5ae02d25fcdd506fecdbd45ecce59c574d705474be3ee7699  0.0s
+ => => naming to docker.io/library/ceo-saturday-backend:latest                             0.0s
+ => => unpacking to docker.io/library/ceo-saturday-backend:latest                          2.6s
+ => resolving provenance for metadata file                                                 0.0s
+[+] Building 1/1
+ ✔ ceo-saturday-backend  Built                                                             0.0s 
+TD-Mac59:ceo-saturday askanshakilmulla$ 
+TD-Mac59:ceo-saturday askanshakilmulla$ docker-compose up
+WARN[0000] /Users/askanshakilmulla/Desktop/ceo-saturday/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion 
+[+] Running 3/3
+ ✔ Network ceo-saturday_pulseai-network  Created                                           0.0s 
+ ✔ Container pulseai-ollama              Created                                           0.0s 
+ ✔ Container pulseai-backend             Created                                           0.9s 
+
+Attaching to pulseai-backend, pulseai-ollama
+pulseai-ollama  | time=2025-11-23T11:32:32.127Z level=INFO source=routes.go:1544 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GGML_VK_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:4096 OLLAMA_DEBUG:INFO OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://0.0.0.0:11434 OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:/root/.ollama/models OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:false OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false OLLAMA_VULKAN:false ROCR_VISIBLE_DEVICES: http_proxy: https_proxy: no_proxy:]"
+pulseai-ollama  | time=2025-11-23T11:32:32.127Z level=INFO source=images.go:522 msg="total blobs: 0"
+pulseai-ollama  | time=2025-11-23T11:32:32.127Z level=INFO source=images.go:529 msg="total unused blobs removed: 0"
+pulseai-ollama  | time=2025-11-23T11:32:32.127Z level=INFO source=routes.go:1597 msg="Listening on [::]:11434 (version 0.13.0)"
+pulseai-ollama  | time=2025-11-23T11:32:32.129Z level=INFO source=runner.go:67 msg="discovering available GPUs..."
+pulseai-ollama  | time=2025-11-23T11:32:32.130Z level=INFO source=server.go:392 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --port 34725"
+pulseai-ollama  | time=2025-11-23T11:32:32.147Z level=INFO source=server.go:392 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --port 41519"
+pulseai-ollama  | time=2025-11-23T11:32:32.160Z level=INFO source=server.go:392 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --port 39665"
+pulseai-ollama  | time=2025-11-23T11:32:32.175Z level=INFO source=server.go:392 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --port 39657"
+pulseai-ollama  | time=2025-11-23T11:32:32.190Z level=INFO source=types.go:60 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="7.7 GiB" available="7.6 GiB"
+pulseai-ollama  | time=2025-11-23T11:32:32.190Z level=INFO source=routes.go:1638 msg="entering low vram mode" "total vram"="0 B" threshold="20.0 GiB"
+
+
+v View in Docker Desktop   o View Config   w Enable Watch

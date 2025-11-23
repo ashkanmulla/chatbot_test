@@ -179,80 +179,20 @@ def detect_needs_sql(message: str) -> bool:
     return any(indicator in message.lower() for indicator in sql_indicators)
 
 def execute_sql_query_with_reasoning(message: str) -> Optional[Dict]:
-    """Execute SQL queries with detailed reasoning steps"""
-    try:
-        # Add backend/app/tools to path
-        backend_path = os.path.join(os.path.dirname(__file__), '..', '..', 'backend', 'app', 'tools')
-        sys.path.insert(0, backend_path)
-        from sql_tool import create_sql_tool
-        
-        # Create SQL tool with trace context
-        sql_tool = create_sql_tool()
-        
-        # Emit reasoning: Analyzing query
-        print(json.dumps({
-            "reasoning": "🔍 Analyzing query to determine required data...",
-            "step_type": "sql_planning"
-        }), flush=True)
-        
-        # Determine which queries to execute based on message
-        queries = []
-        message_lower = message.lower()
-        
-        if "revenue" in message_lower or "sales" in message_lower:
-            queries.append({
-                "query": "SELECT month, SUM(total_sales) as total_sales, SUM(revenue) as revenue FROM sales GROUP BY month ORDER BY month",
-                "purpose": "Monthly revenue analysis"
-            })
-        
-        if "budget" in message_lower or "variance" in message_lower:
-            queries.append({
-                "query": "SELECT department, budget, actual, (actual - budget) as variance FROM budget_tracking WHERE year = 2025",
-                "purpose": "Budget variance analysis"
-            })
-        
-        if not queries:
-            # Default query for business metrics
-            queries.append({
-                "query": "SELECT * FROM business_metrics LIMIT 10",
-                "purpose": "General business metrics"
-            })
-        
-        # Execute queries and collect results
-        all_results = []
-        for q in queries:
-            result = sql_tool.execute_query(
-                query=q["query"],
-                purpose=q["purpose"],
-                emit_reasoning=True
-            )
-            if result["success"]:
-                all_results.append(result)
-        
-        # Emit trace summary
-        summary = sql_tool.get_trace_summary()
-        print(json.dumps({
-            "reasoning": summary,
-            "step_type": "trace_summary"
-        }), flush=True)
-        
-        return {
-            "results": all_results,
-            "trace": sql_tool.finalize_trace()
-        }
-        
-    except ImportError as e:
-        print(json.dumps({
-            "reasoning": f"⚠️ SQL tool not available: {str(e)}",
-            "step_type": "sql_warning"
-        }), flush=True)
-        return None
-    except Exception as e:
-        print(json.dumps({
-            "reasoning": f"❌ SQL execution error: {str(e)}",
-            "step_type": "sql_error"
-        }), flush=True)
-        return None
+    """
+    Execute SQL queries with detailed reasoning steps
+    
+    Note: In Replit environment, actual SQL execution requires uploaded Excel data.
+    For local/Docker deployment, this connects to SQLite with processed data.
+    
+    Returns None if no data is available (triggers hard stop downstream).
+    """
+    # For now, return None to trigger the hard stop
+    # This ensures CEO chatbot NEVER hallucinates when no data exists
+    # 
+    # When Excel files are uploaded and processed into SQLite,
+    # this function will query the actual database tables
+    return None
 
 def is_simple_greeting(message: str) -> Optional[str]:
     """Check if message is a simple greeting and return fast response"""

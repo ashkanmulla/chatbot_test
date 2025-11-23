@@ -1,0 +1,160 @@
+askanshakilmulla@TD-Mac59 ceo-saturday % docker logs -f pulseai-backend
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+✅ SQLite database connected at: /app/database/pulseai.db
+📊 Excel data will be saved to local SQLite database
+🔄 Initializing SQLite database...
+✅ SQLite database initialized successfully
+✅ Using DatabaseStorage with SQLite
+12:16:33 PM [express] serving on port 5000
+
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+12:17:20 PM [express] POST /api/auth/login 200 in 62ms :: {"success":true,"sessionId":"session_12551b…
+12:17:20 PM [express] GET /api/questions/top 401 in 0ms :: {"error":"Unauthorized"}
+12:17:20 PM [express] GET /api/models 304 in 0ms :: {"models":[{"id":"llama3.2","name":"Llama 3.2 3B"…
+12:17:25 PM [express] POST /api/conversations 200 in 4ms :: {"id":"36cd7bb9-b5cd-431a-8da3-b923f6babf…
+12:17:26 PM [express] POST /api/chat 200 in 419ms
+12:17:35 PM [express] POST /api/chat 200 in 79ms
+12:17:39 PM [express] POST /api/chat 200 in 249ms
+npm error path /app
+npm error command failed
+npm error signal SIGTERM
+npm error command sh -c NODE_ENV=development tsx server/index.ts
+npm error A complete log of this run can be found in: /root/.npm/_logs/2025-11-23T12_16_33_086Z-debug-0.log
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+✅ SQLite database connected at: /app/database/pulseai.db
+📊 Excel data will be saved to local SQLite database
+🔄 Initializing SQLite database...
+✅ SQLite database initialized successfully
+✅ Using DatabaseStorage with SQLite
+12:20:08 PM [express] serving on port 5000
+
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+12:50:58 PM [express] GET /api/questions/top 401 in 1ms :: {"error":"Unauthorized"}
+12:50:58 PM [express] GET /api/models 304 in 1ms :: {"models":[{"id":"llama3.2","name":"Llama 3.2 3B"…
+12:51:04 PM [express] POST /api/conversations 200 in 2ms :: {"id":"8c97b332-7cd7-40dd-990d-b2fc35bc5a…
+12:51:05 PM [express] POST /api/chat 200 in 263ms
+12:52:14 PM [vite] page reload index.html
+12:52:14 PM [vite] hmr update /src/App.tsx?v=iBmbvnJwTmpn4leFfRipj, /src/index.css?v=iBmbvnJwTmpn4leFfRipj
+12:52:14 PM [vite] hmr update /src/contexts/ThemeContext.tsx, /src/index.css?v=iBmbvnJwTmpn4leFfRipj
+12:52:14 PM [vite] page reload src/main.tsx
+12:52:14 PM [vite] hmr update /src/index.css?v=iBmbvnJwTmpn4leFfRipj
+12:52:14 PM [vite] page reload src/components/ui/aspect-ratio.tsx
+12:52:14 PM [vite] page reload src/components/ui/alert-dialog.tsx
+12:52:14 PM [vite] hmr update /src/components/ui/card.tsx
+12:52:14 PM [vite] page reload src/components/ui/popover.tsx
+12:52:14 PM [vite] page reload src/components/ui/progress.tsx
+12:52:14 PM [vite] hmr update /src/components/ui/toaster.tsx
+12:52:14 PM [vite] page reload src/components/ui/pagination.tsx
+12:52:14 PM [vite] page reload src/components/ui/tabs.tsx
+12:52:14 PM [vite] page reload src/components/ui/slider.tsx
+12:52:14 PM [vite] page reload src/components/ui/accordion.tsx
+12:52:14 PM [vite] page reload src/components/ui/alert.tsx
+12:52:14 PM [vite] page reload src/components/ui/avatar.tsx
+12:52:14 PM [vite] page reload src/components/ui/badge.tsx
+12:52:14 PM [vite] page reload src/components/ui/breadcrumb.tsx
+12:52:14 PM [vite] hmr update /src/components/ui/button.tsx
+12:52:14 PM [vite] page reload src/components/ui/calendar.tsx
+12:52:14 PM [vite] page reload src/components/ui/chart.tsx
+12:52:14 PM [vite] page reload src/components/ui/command.tsx
+12:52:14 PM [vite] page reload src/components/ui/dialog.tsx
+12:52:14 PM [vite] page reload src/components/ui/drawer.tsx
+12:52:14 PM [vite] page reload src/components/ui/hover-card.tsx
+12:52:14 PM [vite] page reload src/components/ui/input-otp.tsx
+12:52:14 PM [vite] page reload src/components/ui/label.tsx
+12:52:14 PM [vite] page reload src/components/ui/menubar.tsx
+12:52:14 PM [vite] page reload src/components/ui/navigation-menu.tsx
+12:52:14 PM [vite] page reload src/components/ui/radio-group.tsx
+12:52:14 PM [vite] page reload src/components/ui/resizable.tsx
+12:52:14 PM [vite] hmr update /src/components/ui/scroll-area.tsx
+12:52:14 PM [vite] page reload src/components/ui/separator.tsx
+12:52:14 PM [vite] page reload src/components/ui/sheet.tsx
+12:52:14 PM [vite] page reload src/components/ui/sidebar.tsx
+12:52:14 PM [vite] page reload src/components/ui/switch.tsx
+12:52:14 PM [vite] page reload src/components/ui/table.tsx
+12:52:14 PM [vite] page reload src/components/ui/toggle-group.tsx
+12:52:14 PM [vite] hmr update /src/components/ui/tooltip.tsx
+12:52:14 PM [vite] page reload src/components/ui/toggle.tsx
+12:52:14 PM [vite] hmr update /src/components/ui/toast.tsx
+12:52:14 PM [vite] page reload src/components/ui/checkbox.tsx
+12:52:14 PM [vite] page reload src/components/ui/collapsible.tsx
+12:52:14 PM [vite] hmr update /src/components/ui/dropdown-menu.tsx
+12:52:14 PM [vite] page reload src/components/ui/carousel.tsx
+12:52:14 PM [vite] page reload src/components/ui/context-menu.tsx
+12:52:14 PM [vite] page reload src/components/ui/form.tsx
+12:52:14 PM [vite] hmr update /src/components/ui/input.tsx
+12:52:14 PM [vite] page reload src/components/ui/select.tsx
+12:52:14 PM [vite] page reload src/components/ui/skeleton.tsx
+12:52:14 PM [vite] page reload src/components/ui/textarea.tsx
+12:52:14 PM [vite] hmr update /src/components/ChatInterface.tsx
+12:52:14 PM [vite] hmr update /src/components/ThinkingIndicator.tsx
+12:52:14 PM [vite] page reload src/components/Chat.tsx
+12:52:14 PM [vite] hmr update /src/components/ChatInputNew.tsx
+12:52:14 PM [vite] page reload src/components/ChatInput.tsx
+12:52:14 PM [vite] hmr update /src/components/ChatMessageNew.tsx
+12:52:14 PM [vite] hmr update /src/components/EmptyState.tsx
+12:52:14 PM [vite] page reload src/components/ChatMessage.tsx
+12:52:14 PM [vite] page reload src/components/FileUploader.tsx
+12:52:14 PM [vite] hmr update /src/components/LoadingIndicatorNew.tsx
+12:52:14 PM [vite] hmr update /src/components/ModelSelector.tsx
+12:52:14 PM [vite] page reload src/components/LoadingIndicator.tsx
+12:52:14 PM [vite] hmr update /src/components/Sidebar.tsx
+12:52:14 PM [vite] hmr update /src/components/ThemeToggle.tsx
+12:52:14 PM [vite] hmr update /src/components/VisualizationRenderer.tsx
+12:52:14 PM [vite] page reload src/components/examples/Chat.tsx
+12:52:14 PM [vite] page reload src/components/examples/ChatInput.tsx
+12:52:14 PM [vite] page reload src/components/examples/ChatInputNew.tsx
+12:52:14 PM [vite] page reload src/components/examples/ChatInterface.tsx
+12:52:14 PM [vite] page reload src/components/examples/ChatMessage.tsx
+12:52:14 PM [vite] page reload src/components/examples/ChatMessageNew.tsx
+12:52:14 PM [vite] page reload src/components/examples/EmptyState.tsx
+12:52:14 PM [vite] page reload src/components/examples/LoadingIndicator.tsx
+12:52:14 PM [vite] page reload src/components/examples/LoadingIndicatorNew.tsx
+12:52:14 PM [vite] page reload src/components/examples/ModelSelector.tsx
+12:52:14 PM [vite] page reload src/components/examples/Sidebar.tsx
+12:52:14 PM [vite] page reload src/components/examples/ThinkingIndicator.tsx
+12:52:14 PM [vite] page reload src/hooks/use-mobile.tsx
+12:52:14 PM [vite] hmr update /src/pages/Login.tsx
+12:52:14 PM [vite] page reload src/lib/api.ts
+12:52:14 PM [vite] page reload src/lib/auth.ts
+12:52:14 PM [vite] page reload src/lib/queryClient.ts
+12:52:14 PM [vite] page reload src/lib/utils.ts
+12:52:14 PM [vite] hmr update /src/pages/Login.tsx
+12:52:14 PM [vite] page reload src/pages/home.tsx
+12:52:14 PM [vite] hmr update /src/pages/not-found.tsx
+12:52:14 PM [vite] Internal server error: Failed to resolve import "./lib/queryClient" from "client/src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /app/client/src/App.tsx:2:28
+  16 |  }
+  17 |  import { Switch, Route, Redirect } from "wouter";
+  18 |  import { queryClient } from "./lib/queryClient";
+     |                               ^
+  19 |  import { QueryClientProvider } from "@tanstack/react-query";
+  20 |  import { Toaster } from "@/components/ui/toaster";
+      at TransformPluginContext._formatError (/app/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49258:41)
+      at TransformPluginContext.error (/app/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49253:16)
+      at normalizeUrl (/app/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64306:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+      at async <anonymous> (/app/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64438:39)
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (/app/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64365:7)
+      at async PluginContainer.transform (/app/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49099:18)
+      at async loadAndTransform (/app/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:51977:27)
+      at async viteTransformMiddleware (/app/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:62105:24)
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-ollama ollama run llama3.2 "Hello"
+How can I assist you today?
+
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-backend python3 --version
+Error response from daemon: container f6b1f15dd0f4cd228dca7a523d4d80df3b945512ae7417b80c30c78bc61cbcb8 is not running
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-backend python3 -c "import requests; print('requests OK')"
+Error response from daemon: container f6b1f15dd0f4cd228dca7a523d4d80df3b945512ae7417b80c30c78bc61cbcb8 is not running
+askanshakilmulla@TD-Mac59 ceo-saturday % docker exec -it pulseai-backend python3 server/ai/chat_handler.py "What is Python?" "llama3.2" "[]"
+Error response from daemon: container f6b1f15dd0f4cd228dca7a523d4d80df3b945512ae7417b80c30c78bc61cbcb8 is not running
+askanshakilmulla@TD-Mac59 ceo-saturday % docker logs -f pulseai-backend
+Error response from daemon: No such container: pulseai-backend
+askanshakilmulla@TD-Mac59 ceo-saturday % 
